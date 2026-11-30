@@ -10,7 +10,6 @@ const bpm = ref(90)
 const beatsPerBar = ref(4)
 const running = ref(false)
 const currentBeat = ref(0)
-const subDivision = ref(false)
 let timer: ReturnType<typeof setInterval> | null = null
 
 const patterns = [
