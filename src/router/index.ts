@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHashHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import NoteView from '@/views/NoteView.vue'
 import IntervalView from '@/views/IntervalView.vue'
@@ -6,7 +6,7 @@ import ChordView from '@/views/ChordView.vue'
 import RhythmView from '@/views/RhythmView.vue'
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHashHistory(),
   routes: [
     { path: '/', name: 'home', component: HomeView, meta: { title: '首页' } },
     { path: '/notes', name: 'notes', component: NoteView, meta: { title: '认音练习' } },
