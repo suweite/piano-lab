@@ -1,0 +1,159 @@
+import { defineStore } from 'pinia'
+import { watch } from 'vue'
+
+type Counter = { total: number; correct: number }
+
+interface ProgressState {
+  notes: Counter
+  intervals: Counter
+  chords: Counter
+  rhythmSessions: number
+  streak: number
+  lastActiveDate: string
+}
+
+interface ProgressBackup {
+  app: string
+  version: number
+  exportedAt: string
+  progress: ProgressState
+}
+
+const STORAGE_KEY = 'piano-lab-progress'
+
+function todayKey(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function load(): ProgressState {
+  const fallback: ProgressState = {
+    notes: { total: 0, correct: 0 },
+    intervals: { total: 0, correct: 0 },
+    chords: { total: 0, correct: 0 },
+    rhythmSessions: 0,
+    streak: 0,
+    lastActiveDate: '',
+  }
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return fallback
+    const parsed = JSON.parse(raw) as Partial<ProgressState>
+    return {
+      notes: { ...fallback.notes, ...parsed.notes },
+      intervals: { ...fallback.intervals, ...parsed.intervals },
+      chords: { ...fallback.chords, ...parsed.chords },
+      rhythmSessions: parsed.rhythmSessions ?? 0,
+      streak: parsed.streak ?? 0,
+      lastActiveDate: parsed.lastActiveDate ?? '',
+    }
+  } catch {
+    return fallback
+  }
+}
+
+function nonNegativeInt(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 0
+  return Math.max(0, Math.floor(value))
+}
+
+function normalizeCounter(value: unknown): Counter {
+  if (!value || typeof value !== 'object') return { total: 0, correct: 0 }
+  const raw = value as Record<string, unknown>
+  const total = nonNegativeInt(raw.total)
+  return { total, correct: Math.min(nonNegativeInt(raw.correct), total) }
+}
+
+export function parseBackup(json: string): ProgressState {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(json)
+  } catch {
+    throw new Error('文件不是有效的 JSON 格式')
+  }
+
+  if (!parsed || typeof parsed !== 'object') throw new Error('文件内容无法识别')
+  const outer = parsed as Record<string, unknown>
+  const nested = outer.progress
+  const raw = nested && typeof nested === 'object' ? (nested as Record<string, unknown>) : outer
+
+  const knownKeys = ['notes', 'intervals', 'chords', 'rhythmSessions', 'streak', 'lastActiveDate']
+  if (!knownKeys.some((key) => key in raw)) throw new Error('文件不是本应用的学习进度备份')
+
+  return {
+    notes: normalizeCounter(raw.notes),
+    intervals: normalizeCounter(raw.intervals),
+    chords: normalizeCounter(raw.chords),
+    rhythmSessions: nonNegativeInt(raw.rhythmSessions),
+    streak: nonNegativeInt(raw.streak),
+    lastActiveDate: typeof raw.lastActiveDate === 'string' ? raw.lastActiveDate : '',
+  }
+}
+
+export const useProgressStore = defineStore('progress', {
+  state: (): ProgressState => load(),
+
+  getters: {
+    accuracy(state): Record<'notes' | 'intervals' | 'chords', number> {
+      const rate = (c: Counter) => (c.total === 0 ? 0 : Math.round((c.correct / c.total) * 100))
+      return {
+        notes: rate(state.notes),
+        intervals: rate(state.intervals),
+        chords: rate(state.chords),
+      }
+    },
+    totalAnswered(state): number {
+      return state.notes.total + state.intervals.total + state.chords.total
+    },
+  },
+
+  actions: {
+    markActive() {
+      const today = todayKey()
+      if (this.lastActiveDate === today) return
+      const yesterday = new Date()
+      yesterday.setDate(yesterday.getDate() - 1)
+      const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`
+      this.streak = this.lastActiveDate === yKey ? this.streak + 1 : 1
+      this.lastActiveDate = today
+    },
+    recordAnswer(kind: 'notes' | 'intervals' | 'chords', correct: boolean) {
+      this[kind].total += 1
+      if (correct) this[kind].correct += 1
+      this.markActive()
+    },
+    recordRhythm() {
+      this.rhythmSessions += 1
+      this.markActive()
+    },
+    reset() {
+      this.notes = { total: 0, correct: 0 }
+      this.intervals = { total: 0, correct: 0 }
+      this.chords = { total: 0, correct: 0 }
+      this.rhythmSessions = 0
+      this.streak = 0
+      this.lastActiveDate = ''
+    },
+    exportData(): ProgressBackup {
+      return {
+        app: 'piano-lab',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        progress: { ...this.$state },
+      }
+    },
+    importData(json: string) {
+      this.$patch(parseBackup(json))
+    },
+  },
+})
+
+export const usePersistProgress = (store: ReturnType<typeof useProgressStore>) => {
+  watch(
+    () => store.$state,
+    (state) => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+    },
+    { deep: true },
+  )
+}

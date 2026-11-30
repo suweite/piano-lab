@@ -1,0 +1,108 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { NOTE_NAMES } from '@/utils/music'
+
+const props = withDefaults(
+  defineProps<{
+    highlight?: number[]
+    startMidi?: number
+    endMidi?: number
+    compact?: boolean
+    disabled?: boolean
+    showLabels?: boolean
+  }>(),
+  { highlight: () => [], startMidi: 48, endMidi: 84, compact: false, disabled: false, showLabels: false },
+)
+
+const emit = defineEmits<{ press: [midi: number] }>()
+
+const BLACK_SET = new Set([1, 3, 6, 8, 10])
+
+const whiteKeys = computed(() => {
+  const keys: number[] = []
+  for (let m = props.startMidi; m <= props.endMidi; m++) {
+    if (!BLACK_SET.has(m % 12)) keys.push(m)
+  }
+  return keys
+})
+
+const blackKeys = computed(() => {
+  const keys: { midi: number; afterWhiteIndex: number }[] = []
+  let whiteIndex = -1
+  for (let m = props.startMidi; m <= props.endMidi; m++) {
+    if (!BLACK_SET.has(m % 12)) {
+      whiteIndex += 1
+    } else {
+      keys.push({ midi: m, afterWhiteIndex: whiteIndex })
+    }
+  }
+  return keys
+})
+
+const highlightSet = computed(() => new Set(props.highlight))
+const whiteWidthPct = computed(() => 100 / whiteKeys.value.length)
+
+function label(midi: number): string {
+  return `${NOTE_NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`
+}
+
+function isC(midi: number): boolean {
+  return midi % 12 === 0
+}
+
+function press(midi: number) {
+  if (!props.disabled) emit('press', midi)
+}
+</script>
+
+<template>
+  <div class="relative select-none" :class="compact ? 'h-28' : 'h-40'">
+    <div class="absolute inset-0 flex gap-[2px] rounded-b-xl bg-ink-900/5 p-1">
+      <button
+        v-for="midi in whiteKeys"
+        :key="midi"
+        type="button"
+        :data-midi="midi"
+        :disabled="disabled"
+        class="relative flex flex-1 items-end justify-center rounded-b-md border transition-all duration-100"
+        :class="[
+          highlightSet.has(midi)
+            ? 'border-brand-400 bg-brand-200 shadow-inner'
+            : 'border-ink-200 bg-white hover:bg-ink-100 active:bg-ink-200',
+          disabled ? 'cursor-default opacity-70' : 'cursor-pointer active:translate-y-px',
+        ]"
+        @click="press(midi)"
+      >
+        <span
+          v-if="showLabels || isC(midi)"
+          class="mb-2 text-[10px] font-semibold"
+          :class="highlightSet.has(midi) ? 'text-brand-700' : isC(midi) ? 'text-ink-500' : 'text-ink-400'"
+        >
+          {{ showLabels ? label(midi) : `C${Math.floor(midi / 12) - 1}` }}
+        </span>
+      </button>
+    </div>
+
+    <button
+      v-for="key in blackKeys"
+      :key="key.midi"
+      type="button"
+      :data-midi="key.midi"
+      :disabled="disabled"
+      class="absolute top-1 z-10 rounded-b-md border shadow-sm transition-all duration-100"
+      :class="[
+        highlightSet.has(key.midi)
+          ? 'border-brand-700 bg-brand-500'
+          : 'border-ink-900 bg-ink-900 hover:bg-ink-700',
+        compact ? 'h-16' : 'h-24',
+        disabled ? 'cursor-default opacity-70' : 'cursor-pointer active:translate-y-px',
+      ]"
+      :style="{
+        width: `${whiteWidthPct * 0.62}%`,
+        left: `calc(${(key.afterWhiteIndex + 1) * whiteWidthPct}% - ${whiteWidthPct * 0.31}%)`,
+      }"
+      :title="label(key.midi)"
+      @click="press(key.midi)"
+    />
+  </div>
+</template>

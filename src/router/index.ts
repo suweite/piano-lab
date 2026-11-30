@@ -1,0 +1,24 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import HomeView from '@/views/HomeView.vue'
+import NoteView from '@/views/NoteView.vue'
+import IntervalView from '@/views/IntervalView.vue'
+import ChordView from '@/views/ChordView.vue'
+import RhythmView from '@/views/RhythmView.vue'
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: '/', name: 'home', component: HomeView, meta: { title: '首页' } },
+    { path: '/notes', name: 'notes', component: NoteView, meta: { title: '认音练习' } },
+    { path: '/intervals', name: 'intervals', component: IntervalView, meta: { title: '音程练习' } },
+    { path: '/chords', name: 'chords', component: ChordView, meta: { title: '和弦练习' } },
+    { path: '/rhythm', name: 'rhythm', component: RhythmView, meta: { title: '节奏节拍' } },
+  ],
+  scrollBehavior: () => ({ top: 0 }),
+})
+
+router.afterEach((to) => {
+  document.title = `${to.meta.title ?? '首页'} · 琴键识谱`
+})
+
+export default router
