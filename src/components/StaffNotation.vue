@@ -11,8 +11,10 @@ const props = withDefaults(
     width?: number
     height?: number
     grouped?: boolean
+    keySignature?: string
+    spellings?: string[]
   }>(),
-  { clef: 'auto', duration: 'q', width: 480, height: 160, grouped: false },
+  { clef: 'auto', duration: 'q', width: 480, height: 160, grouped: false, keySignature: '', spellings: () => [] },
 )
 
 const container = ref<HTMLDivElement | null>(null)
@@ -39,11 +41,25 @@ function toVexKey(midi: number): string {
   return `${match[1].toLowerCase()}/${match[2]}`
 }
 
+// 调号里的音（如 B♭、E♯）必须按乐谱写法渲染，不能直接用 midiToName 的升号名
+function vexKeyFor(midi: number, index: number): string {
+  const spelling = props.spellings[index]
+  if (!spelling) return toVexKey(midi)
+  const normalized = spelling.replace('♯', '#').replace('♭', 'b').toLowerCase()
+  return `${normalized}/${Math.floor(midi / 12) - 1}`
+}
+
+function addStaveMarks(stave: InstanceType<typeof Stave>) {
+  stave.addClef(actualClef())
+  if (props.keySignature) stave.addKeySignature(props.keySignature)
+  stave.addTimeSignature('4/4')
+}
+
 // 根据音符实际 Y 坐标计算所需画布高度与谱表竖直偏移，避免极端音高的加线被裁切
 function measure(staveY: number): { top: number; bottom: number } {
   const stave = new Stave(8, staveY, props.width - 16)
-  stave.addClef(actualClef()).addTimeSignature('4/4')
-  const keys = props.midis.map(toVexKey)
+  addStaveMarks(stave)
+  const keys = props.midis.map(vexKeyFor)
   const notes = props.grouped
     ? [new StaveNote({ keys, duration: props.duration })]
     : keys.map((key) => new StaveNote({ keys: [key], duration: props.duration }))
@@ -67,10 +83,10 @@ function draw() {
   renderer.resize(props.width, height)
   const context = renderer.getContext()
   const stave = new Stave(8, staveY, props.width - 16)
-  stave.addClef(actualClef()).addTimeSignature('4/4')
+  addStaveMarks(stave)
   stave.setContext(context).draw()
 
-  const keys = props.midis.map(toVexKey)
+  const keys = props.midis.map(vexKeyFor)
   const staveNotes = props.grouped
     ? [new StaveNote({ keys, duration: props.duration })]
     : keys.map((key) => new StaveNote({ keys: [key], duration: props.duration }))
@@ -86,7 +102,7 @@ function draw() {
 
 onMounted(draw)
 watch(
-  () => [props.midis.slice(), props.clef, props.duration, props.width, props.height, props.grouped],
+  () => [props.midis.slice(), props.clef, props.duration, props.width, props.height, props.grouped, props.keySignature, props.spellings.slice()],
   draw,
   { deep: true },
 )

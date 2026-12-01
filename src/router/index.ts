@@ -6,6 +6,7 @@ import IntervalView from '@/views/IntervalView.vue'
 import ChordView from '@/views/ChordView.vue'
 import RhythmView from '@/views/RhythmView.vue'
 import ScaleView from '@/views/ScaleView.vue'
+import KeySignatureView from '@/views/KeySignatureView.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -17,6 +18,7 @@ const router = createRouter({
     { path: '/chords', name: 'chords', component: ChordView, meta: { title: '和弦练习' } },
     { path: '/rhythm', name: 'rhythm', component: RhythmView, meta: { title: '节奏节拍' } },
     { path: '/scales', name: 'scales', component: ScaleView, meta: { title: '音阶练习' } },
+    { path: '/keys', name: 'keys', component: KeySignatureView, meta: { title: '调号与五度圈' } },
   ],
   scrollBehavior: () => ({ top: 0 }),
 })

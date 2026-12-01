@@ -89,6 +89,99 @@ export function scaleNotes(rootMidi: number, id: ScaleId): number[] {
   return getScale(id).steps.map((s) => rootMidi + s)
 }
 
+export interface KeySignatureDef {
+  id: string
+  tonic: number
+  label: string
+  name: string
+  accidental: 'none' | 'sharp' | 'flat'
+  count: number
+  signs: string[]
+  keySignature: string
+  scaleNames: string[]
+  relativeMinor: string
+}
+
+// 五度圈顺时针：C G D A E B F♯ D♭ A♭ E♭ B♭ F
+// F♯ 之后用等音 D♭ 记谱，避免 7 个升号对初学者造成负担
+export const KEY_SIGNATURES: KeySignatureDef[] = [
+  {
+    id: 'C', tonic: 0, label: 'C', name: 'C 大调', accidental: 'none', count: 0,
+    signs: [], keySignature: 'C',
+    scaleNames: ['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'], relativeMinor: 'a 小调',
+  },
+  {
+    id: 'G', tonic: 7, label: 'G', name: 'G 大调', accidental: 'sharp', count: 1,
+    signs: ['F♯'], keySignature: 'G',
+    scaleNames: ['G', 'A', 'B', 'C', 'D', 'E', 'F♯', 'G'], relativeMinor: 'e 小调',
+  },
+  {
+    id: 'D', tonic: 2, label: 'D', name: 'D 大调', accidental: 'sharp', count: 2,
+    signs: ['F♯', 'C♯'], keySignature: 'D',
+    scaleNames: ['D', 'E', 'F♯', 'G', 'A', 'B', 'C♯', 'D'], relativeMinor: 'b 小调',
+  },
+  {
+    id: 'A', tonic: 9, label: 'A', name: 'A 大调', accidental: 'sharp', count: 3,
+    signs: ['F♯', 'C♯', 'G♯'], keySignature: 'A',
+    scaleNames: ['A', 'B', 'C♯', 'D', 'E', 'F♯', 'G♯', 'A'], relativeMinor: '♯f 小调',
+  },
+  {
+    id: 'E', tonic: 4, label: 'E', name: 'E 大调', accidental: 'sharp', count: 4,
+    signs: ['F♯', 'C♯', 'G♯', 'D♯'], keySignature: 'E',
+    scaleNames: ['E', 'F♯', 'G♯', 'A', 'B', 'C♯', 'D♯', 'E'], relativeMinor: '♯c 小调',
+  },
+  {
+    id: 'B', tonic: 11, label: 'B', name: 'B 大调', accidental: 'sharp', count: 5,
+    signs: ['F♯', 'C♯', 'G♯', 'D♯', 'A♯'], keySignature: 'B',
+    scaleNames: ['B', 'C♯', 'D♯', 'E', 'F♯', 'G♯', 'A♯', 'B'], relativeMinor: '♯g 小调',
+  },
+  {
+    id: 'F#', tonic: 6, label: 'F♯', name: 'F♯ 大调', accidental: 'sharp', count: 6,
+    signs: ['F♯', 'C♯', 'G♯', 'D♯', 'A♯', 'E♯'], keySignature: 'F#',
+    scaleNames: ['F♯', 'G♯', 'A♯', 'B', 'C♯', 'D♯', 'E♯', 'F♯'], relativeMinor: '♯d 小调',
+  },
+  {
+    id: 'Db', tonic: 1, label: 'D♭', name: 'D♭ 大调', accidental: 'flat', count: 5,
+    signs: ['B♭', 'E♭', 'A♭', 'D♭', 'G♭'], keySignature: 'Db',
+    scaleNames: ['D♭', 'E♭', 'F', 'G♭', 'A♭', 'B♭', 'C', 'D♭'], relativeMinor: '♭b 小调',
+  },
+  {
+    id: 'Ab', tonic: 8, label: 'A♭', name: 'A♭ 大调', accidental: 'flat', count: 4,
+    signs: ['B♭', 'E♭', 'A♭', 'D♭'], keySignature: 'Ab',
+    scaleNames: ['A♭', 'B♭', 'C', 'D♭', 'E♭', 'F', 'G', 'A♭'], relativeMinor: 'f 小调',
+  },
+  {
+    id: 'Eb', tonic: 3, label: 'E♭', name: 'E♭ 大调', accidental: 'flat', count: 3,
+    signs: ['B♭', 'E♭', 'A♭'], keySignature: 'Eb',
+    scaleNames: ['E♭', 'F', 'G', 'A♭', 'B♭', 'C', 'D', 'E♭'], relativeMinor: 'c 小调',
+  },
+  {
+    id: 'Bb', tonic: 10, label: 'B♭', name: 'B♭ 大调', accidental: 'flat', count: 2,
+    signs: ['B♭', 'E♭'], keySignature: 'Bb',
+    scaleNames: ['B♭', 'C', 'D', 'E♭', 'F', 'G', 'A', 'B♭'], relativeMinor: 'g 小调',
+  },
+  {
+    id: 'F', tonic: 5, label: 'F', name: 'F 大调', accidental: 'flat', count: 1,
+    signs: ['B♭'], keySignature: 'F',
+    scaleNames: ['F', 'G', 'A', 'B♭', 'C', 'D', 'E', 'F'], relativeMinor: 'd 小调',
+  },
+]
+
+export function getKeySignature(id: string): KeySignatureDef {
+  return KEY_SIGNATURES.find((k) => k.id === id) ?? KEY_SIGNATURES[0]
+}
+
+export function keyScaleMidis(key: KeySignatureDef, baseMidi = 60): number[] {
+  const root = baseMidi + key.tonic
+  return [0, 2, 4, 5, 7, 9, 11, 12].map((step) => root + step)
+}
+
+export function keySignSummary(key: KeySignatureDef): string {
+  if (key.count === 0) return '没有升降号'
+  const kind = key.accidental === 'sharp' ? '升号' : '降号'
+  return `${kind} ${key.count} 个：${key.signs.join('、')}`
+}
+
 export function randomMidi(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }

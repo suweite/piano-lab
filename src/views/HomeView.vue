@@ -80,12 +80,19 @@ const stages: Stage[] = [
         stat: () => (store.scales.total ? `${store.accuracy.scales}% 正确率` : '从零开始'),
         tone: 'bg-brand-50 text-brand-600',
       },
+      {
+        to: '/keys',
+        icon: 'key',
+        title: '调号与五度圈',
+        desc: '看懂升降号从哪来，点一圈找到每个调',
+        stat: () => (store.keys.total ? `${store.accuracy.keys}% 正确率` : '从零开始'),
+        tone: 'bg-amber-100 text-amber-700',
+      },
     ],
   },
 ]
 
 const upcoming = [
-  { icon: 'chart', title: '调号与五度圈', desc: '看懂升降号从哪来' },
   { icon: 'book', title: '视奏训练', desc: '连着看谱弹成一整句' },
   { icon: 'note', title: '曲目库', desc: '从《小星星》开始弹完整曲子' },
   { icon: 'spark', title: '练习曲线与成就', desc: '看见每天的进步' },
@@ -98,6 +105,7 @@ const modules = computed(() => [
   { label: '音程', total: store.intervals.total, accuracy: store.accuracy.intervals },
   { label: '和弦', total: store.chords.total, accuracy: store.accuracy.chords },
   { label: '音阶', total: store.scales.total, accuracy: store.accuracy.scales },
+  { label: '调号', total: store.keys.total, accuracy: store.accuracy.keys },
 ])
 
 const overallAccuracy = computed(() => {
@@ -107,7 +115,8 @@ const overallAccuracy = computed(() => {
     store.notes.correct +
     store.intervals.correct +
     store.chords.correct +
-    store.scales.correct
+    store.scales.correct +
+    store.keys.correct
   return `${Math.round((correct / store.totalAnswered) * 100)}%`
 })
 
@@ -178,13 +187,14 @@ const suggestion = computed(() => {
     { label: '音程练习', accuracy: store.accuracy.intervals, total: store.intervals.total },
     { label: '和弦练习', accuracy: store.accuracy.chords, total: store.chords.total },
     { label: '音阶练习', accuracy: store.accuracy.scales, total: store.scales.total },
+    { label: '调号与五度圈', accuracy: store.accuracy.keys, total: store.keys.total },
   ].filter((m) => m.total >= 5)
   const lowest = [...items].sort((a, b) => a.accuracy - b.accuracy)[0]
   if (lowest && lowest.accuracy < 60) {
     return `${lowest.label}正确率偏低（${lowest.accuracy}%），建议回到这一项多练几轮。`
   }
   if (store.streak < 3) return '保持连续练习很重要，试着连续学习 3 天养成习惯。'
-  return '状态不错！可以继续挑战音阶的其他主音，或试试自然小调。'
+  return '状态不错！可以继续挑战音阶的其他主音，或试试调号与五度圈。'
 })
 </script>
 
