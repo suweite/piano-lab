@@ -18,7 +18,6 @@ const questionIndex = ref(0)
 const sessionTotal = ref(0)
 const sessionCorrect = ref(0)
 const showAnswer = ref(false)
-const showNotes = ref(false)
 let nextTimer: ReturnType<typeof setTimeout> | null = null
 
 const options = computed(() => {
@@ -57,7 +56,6 @@ function newQuestion() {
   correct.value = false
   chosen.value = null
   showAnswer.value = false
-  showNotes.value = false
   questionIndex.value += 1
 }
 
@@ -93,12 +91,6 @@ function answer(value: number) {
       else newQuestion()
     }, 1300)
   }
-}
-
-function revealNotes() {
-  unlockAudio()
-  showNotes.value = true
-  playInterval()
 }
 
 onBeforeUnmount(clearTimer)
@@ -137,7 +129,7 @@ newQuestion()
 
       <div class="relative sm:pt-12">
         <button
-          class="mb-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-ink-100 px-3 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-200 sm:absolute sm:right-0 sm:top-0 sm:mb-0 sm:w-auto"
+          class="mb-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-ink-100 px-3 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-200 sm:absolute sm:right-0 sm:top-3 sm:mb-0 sm:w-auto"
           @click="playInterval"
         >
           <AppIcon name="volume" :size="15" /> 再听一次
@@ -202,13 +194,8 @@ newQuestion()
           答案已隐藏 · 点击显示答案
         </button>
 
-        <div class="mt-3 text-center">
-          <button class="text-xs font-medium text-brand-600 underline-offset-2 hover:underline" @click="revealNotes">
-            看谱提示（显示五线谱）
-          </button>
-          <div v-if="showNotes" class="mt-3 flex justify-center overflow-x-auto">
-            <StaffNotation :midis="[root, upper]" :width="440" :height="150" />
-          </div>
+        <div class="mt-5 flex justify-center overflow-x-auto">
+          <StaffNotation :midis="[root, upper]" :width="440" :height="150" />
         </div>
       </div>
     </section>
