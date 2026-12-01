@@ -19,6 +19,7 @@ const patterns = [
   { id: 'rest', name: '带休止符', desc: '有停顿的节奏，注意时值', steps: [1, 0, 1, 0] },
 ] as const
 
+const showGuide = ref(true)
 const patternId = ref<string>('quarter')
 const pattern = computed(() => patterns.find((p) => p.id === patternId.value) ?? patterns[0])
 const totalSteps = computed(() => pattern.value.steps.length)
@@ -71,11 +72,88 @@ onBeforeUnmount(stop)
 </script>
 
 <template>
-  <div>
-    <div class="mb-5">
+  <div class="space-y-5">
+    <div>
       <h1 class="text-2xl font-bold tracking-tight text-ink-900">节奏节拍</h1>
       <p class="mt-1.5 text-sm text-ink-500">跟着节拍器数拍子，建立稳定的内心节奏感。</p>
     </div>
+
+    <section class="rounded-2xl border border-brand-100 bg-white p-5 sm:p-6">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
+            <AppIcon name="book" :size="18" />
+          </span>
+          <div>
+            <h2 class="text-sm font-semibold text-ink-900">先看懂再练：30 秒节拍入门</h2>
+            <p class="mt-0.5 text-xs text-ink-400">第一次来？花半分钟看一眼，后面练起来就顺了</p>
+          </div>
+        </div>
+        <button
+          class="text-xs font-semibold text-brand-600 transition-colors hover:text-brand-700"
+          @click="showGuide = !showGuide"
+        >
+          {{ showGuide ? '收起说明' : '展开说明' }}
+        </button>
+      </div>
+
+      <div v-if="showGuide" class="mt-5 grid gap-6 md:grid-cols-[290px_1fr]">
+        <div class="rounded-xl border border-ink-200 bg-ink-50/60 p-3">
+          <div class="mb-2 text-xs font-semibold text-ink-500">4/4 拍示意 · 第一拍重</div>
+          <svg
+            viewBox="0 0 260 155"
+            class="mx-auto w-full max-w-[290px]"
+            role="img"
+            aria-label="四四拍示意，四拍循环，第一拍是重拍"
+          >
+            <g>
+              <circle cx="42" cy="70" r="26" fill="currentColor" class="text-brand-500" />
+              <circle cx="110" cy="70" r="22" fill="currentColor" class="text-brand-200" />
+              <circle cx="172" cy="70" r="22" fill="currentColor" class="text-brand-200" />
+              <circle cx="234" cy="70" r="22" fill="currentColor" class="text-brand-200" />
+            </g>
+            <g font-size="13" text-anchor="middle" font-weight="bold" fill="white">
+              <text x="42" y="75">1</text>
+              <text x="110" y="75" fill="#0e7053">2</text>
+              <text x="172" y="75" fill="#0e7053">3</text>
+              <text x="234" y="75" fill="#0e7053">4</text>
+            </g>
+            <g font-size="11" text-anchor="middle" class="fill-ink-500">
+              <text x="42" y="116">重拍</text>
+              <text x="110" y="116">轻</text>
+              <text x="172" y="116">轻</text>
+              <text x="234" y="116">轻</text>
+            </g>
+            <text x="130" y="144" text-anchor="middle" font-size="11" class="fill-ink-500">数到 4 再回到 1，循环往复</text>
+          </svg>
+          <p class="mt-2 text-center text-[11px] text-ink-400">圈越大、颜色越深 = 声音越响</p>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex gap-3">
+            <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">1</span>
+            <p class="text-sm leading-6 text-ink-700">
+              <strong class="font-semibold text-ink-900">速度看 BPM。</strong>数字越大越快，90 BPM 就是每分钟 90 拍，大约每秒 1.5 拍。刚开始建议从 60–90 练起。
+            </p>
+          </div>
+          <div class="flex gap-3">
+            <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">2</span>
+            <p class="text-sm leading-6 text-ink-700">
+              <strong class="font-semibold text-ink-900">拍号决定几拍一循环。</strong>4/4 就是「4 拍一小节，每拍一个四分音符」；第一拍声音最响，叫重拍，其余是轻拍。
+            </p>
+          </div>
+          <div class="flex gap-3">
+            <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">3</span>
+            <p class="text-sm leading-6 text-ink-700">
+              <strong class="font-semibold text-ink-900">跟着方块数拍。</strong>点「开始」后，下方方块会按顺序亮起；嘴里跟着数「1、2、3、4」，第一拍数得响一点。
+            </p>
+          </div>
+          <div class="rounded-lg bg-amber-50 px-3 py-2.5 text-xs leading-5 text-amber-800">
+            先用「四分音符 + 90 BPM」练稳，再切换到八分音符（每拍两下）和切分节奏。
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="rounded-2xl border border-ink-200 bg-white p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-ink-100 pb-4">

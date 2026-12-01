@@ -5,6 +5,7 @@ import { NOTE_NAMES } from '@/utils/music'
 const props = withDefaults(
   defineProps<{
     highlight?: number[]
+    highlightAlt?: number[]
     startMidi?: number
     endMidi?: number
     compact?: boolean
@@ -15,6 +16,7 @@ const props = withDefaults(
   }>(),
   {
     highlight: () => [],
+    highlightAlt: () => [],
     startMidi: 48,
     endMidi: 84,
     compact: false,
@@ -51,6 +53,7 @@ const blackKeys = computed(() => {
 })
 
 const highlightSet = computed(() => new Set(props.highlight))
+const highlightAltSet = computed(() => new Set(props.highlightAlt))
 const whiteWidthPct = computed(() => 100 / whiteKeys.value.length)
 
 function label(midi: number): string {
@@ -79,7 +82,9 @@ function press(midi: number) {
         :class="[
           highlightSet.has(midi)
             ? 'border-brand-400 bg-brand-200 shadow-inner'
-            : 'border-ink-200 bg-white hover:bg-ink-100 active:bg-ink-200',
+            : highlightAltSet.has(midi)
+              ? 'border-mint-500 bg-mint-100 shadow-inner'
+              : 'border-ink-200 bg-white hover:bg-ink-100 active:bg-ink-200',
           disabled ? 'cursor-default opacity-70' : 'cursor-pointer active:translate-y-px',
         ]"
         @click="press(midi)"
@@ -88,7 +93,15 @@ function press(midi: number) {
           <span
             v-if="showLabels || (showCLabels && isC(midi))"
             class="text-[10px] font-semibold"
-            :class="highlightSet.has(midi) ? 'text-brand-700' : isC(midi) ? 'text-ink-500' : 'text-ink-400'"
+            :class="
+              highlightSet.has(midi)
+                ? 'text-brand-700'
+                : highlightAltSet.has(midi)
+                  ? 'text-mint-700'
+                  : isC(midi)
+                    ? 'text-ink-500'
+                    : 'text-ink-400'
+            "
           >
             {{ showLabels ? label(midi) : `C${Math.floor(midi / 12) - 1}` }}
           </span>
@@ -112,7 +125,9 @@ function press(midi: number) {
       :class="[
         highlightSet.has(key.midi)
           ? 'border-brand-700 bg-brand-500'
-          : 'border-ink-900 bg-ink-900 hover:bg-ink-700',
+          : highlightAltSet.has(key.midi)
+            ? 'border-mint-700 bg-mint-500'
+            : 'border-ink-900 bg-ink-900 hover:bg-ink-700',
         compact ? 'h-16' : 'h-24',
         disabled ? 'cursor-default opacity-70' : 'cursor-pointer active:translate-y-px',
       ]"
