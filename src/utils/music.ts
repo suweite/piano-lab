@@ -62,6 +62,33 @@ export function majorScale(rootMidi: number): number[] {
   return MAJOR_STEPS.map((s) => rootMidi + s)
 }
 
+export const SCALES = [
+  {
+    id: 'major',
+    name: '大调',
+    steps: [0, 2, 4, 5, 7, 9, 11, 12],
+    gaps: ['全', '全', '半', '全', '全', '全', '半'],
+    label: '明亮、稳定',
+  },
+  {
+    id: 'natural-minor',
+    name: '自然小调',
+    steps: [0, 2, 3, 5, 7, 8, 10, 12],
+    gaps: ['全', '半', '全', '全', '半', '全', '全'],
+    label: '柔和、忧郁',
+  },
+] as const
+
+export type ScaleId = (typeof SCALES)[number]['id']
+
+export function getScale(id: ScaleId) {
+  return SCALES.find((s) => s.id === id) ?? SCALES[0]
+}
+
+export function scaleNotes(rootMidi: number, id: ScaleId): number[] {
+  return getScale(id).steps.map((s) => rootMidi + s)
+}
+
 export function randomMidi(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }

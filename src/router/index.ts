@@ -5,6 +5,7 @@ import SolfegeView from '@/views/SolfegeView.vue'
 import IntervalView from '@/views/IntervalView.vue'
 import ChordView from '@/views/ChordView.vue'
 import RhythmView from '@/views/RhythmView.vue'
+import ScaleView from '@/views/ScaleView.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -15,6 +16,7 @@ const router = createRouter({
     { path: '/intervals', name: 'intervals', component: IntervalView, meta: { title: '音程练习' } },
     { path: '/chords', name: 'chords', component: ChordView, meta: { title: '和弦练习' } },
     { path: '/rhythm', name: 'rhythm', component: RhythmView, meta: { title: '节奏节拍' } },
+    { path: '/scales', name: 'scales', component: ScaleView, meta: { title: '音阶练习' } },
   ],
   scrollBehavior: () => ({ top: 0 }),
 })

@@ -6,58 +6,110 @@ import AppIcon from '@/components/AppIcon.vue'
 
 const store = useProgressStore()
 
-const steps = [
+type Practice = {
+  to: string
+  icon: string
+  title: string
+  desc: string
+  stat: () => string
+  tone: string
+}
+
+type Stage = {
+  label: string
+  caption: string
+  practices: Practice[]
+}
+
+const stages: Stage[] = [
   {
-    to: '/solfege',
-    icon: 'solfege',
-    title: '简谱练习',
-    stage: '第一步 · 认识记号',
-    desc: '记住 1=do=C，用键盘直接按出对应的白键',
-    iconTone: 'bg-brand-50 text-brand-600',
-    stageTone: 'text-brand-600',
-    stat: () => (store.solfege.total ? `${store.accuracy.solfege}% 正确率` : '从零开始'),
+    label: '第一阶段 · 认得音',
+    caption: '把谱面上的符号和琴键对上号',
+    practices: [
+      {
+        to: '/solfege',
+        icon: 'solfege',
+        title: '简谱练习',
+        desc: '记住 1=do=C，用键盘直接按出对应白键',
+        stat: () => (store.solfege.total ? `${store.accuracy.solfege}% 正确率` : '从零开始'),
+        tone: 'bg-brand-50 text-brand-600',
+      },
+      {
+        to: '/notes',
+        icon: 'note',
+        title: '认音练习',
+        desc: '看五线谱找琴键，从中央 C 建立音位直觉',
+        stat: () => (store.notes.total ? `${store.accuracy.notes}% 正确率` : '从零开始'),
+        tone: 'bg-rose-100 text-rose-700',
+      },
+      {
+        to: '/rhythm',
+        icon: 'rhythm',
+        title: '节奏节拍',
+        desc: '用节拍器稳住拍子，练四分、八分与休止',
+        stat: () => (store.rhythmSessions ? `已练 ${store.rhythmSessions} 次` : '从零开始'),
+        tone: 'bg-amber-100 text-amber-700',
+      },
+    ],
   },
   {
-    to: '/notes',
-    icon: 'note',
-    title: '认音练习',
-    stage: '第二步 · 认谱入门',
-    desc: '看五线谱找琴键，从中央 C 建立音位直觉',
-    iconTone: 'bg-rose-100 text-rose-700',
-    stageTone: 'text-rose-700',
-    stat: () => (store.notes.total ? `${store.accuracy.notes}% 正确率` : '从零开始'),
-  },
-  {
-    to: '/rhythm',
-    icon: 'rhythm',
-    title: '节奏节拍',
-    stage: '第三步 · 节奏入门',
-    desc: '用节拍器稳住拍子，练四分、八分与休止',
-    iconTone: 'bg-rose-100 text-rose-700',
-    stageTone: 'text-rose-700',
-    stat: () => (store.rhythmSessions ? `已练 ${store.rhythmSessions} 次` : '从零开始'),
-  },
-  {
-    to: '/intervals',
-    icon: 'interval',
-    title: '音程练习',
-    stage: '第四步 · 音程听辨',
-    desc: '听两个音的距离，掌握二度到八度听感',
-    iconTone: 'bg-mint-100 text-mint-700',
-    stageTone: 'text-mint-700',
-    stat: () => (store.intervals.total ? `${store.accuracy.intervals}% 正确率` : '从零开始'),
-  },
-  {
-    to: '/chords',
-    icon: 'chord',
-    title: '和弦练习',
-    stage: '第五步 · 和弦色彩',
-    desc: '辨认大小三和弦与七和弦，理解音乐色彩',
-    iconTone: 'bg-amber-100 text-amber-700',
-    stageTone: 'text-amber-700',
-    stat: () => (store.chords.total ? `${store.accuracy.chords}% 正确率` : '从零开始'),
+    label: '第二阶段 · 听得懂',
+    caption: '从单个音走向音与音之间的关系',
+    practices: [
+      {
+        to: '/intervals',
+        icon: 'interval',
+        title: '音程练习',
+        desc: '听两个音的距离，掌握二度到八度听感',
+        stat: () => (store.intervals.total ? `${store.accuracy.intervals}% 正确率` : '从零开始'),
+        tone: 'bg-mint-100 text-mint-700',
+      },
+      {
+        to: '/chords',
+        icon: 'chord',
+        title: '和弦练习',
+        desc: '辨认大小三和弦与七和弦，理解音乐色彩',
+        stat: () => (store.chords.total ? `${store.accuracy.chords}% 正确率` : '从零开始'),
+        tone: 'bg-rose-100 text-rose-700',
+      },
+      {
+        to: '/scales',
+        icon: 'scale',
+        title: '音阶练习',
+        desc: '按顺序弹完一个音阶，搞懂全音与半音',
+        stat: () => (store.scales.total ? `${store.accuracy.scales}% 正确率` : '从零开始'),
+        tone: 'bg-brand-50 text-brand-600',
+      },
+    ],
   },
 ]
+
+const upcoming = [
+  { icon: 'chart', title: '调号与五度圈', desc: '看懂升降号从哪来' },
+  { icon: 'book', title: '视奏训练', desc: '连着看谱弹成一整句' },
+  { icon: 'note', title: '曲目库', desc: '从《小星星》开始弹完整曲子' },
+  { icon: 'spark', title: '练习曲线与成就', desc: '看见每天的进步' },
+]
+
+const modules = computed(() => [
+  { label: '简谱', total: store.solfege.total, accuracy: store.accuracy.solfege },
+  { label: '认音', total: store.notes.total, accuracy: store.accuracy.notes },
+  { label: '节奏', total: store.rhythmSessions, accuracy: null },
+  { label: '音程', total: store.intervals.total, accuracy: store.accuracy.intervals },
+  { label: '和弦', total: store.chords.total, accuracy: store.accuracy.chords },
+  { label: '音阶', total: store.scales.total, accuracy: store.accuracy.scales },
+])
+
+const overallAccuracy = computed(() => {
+  if (store.totalAnswered === 0) return '—'
+  const correct =
+    store.solfege.correct +
+    store.notes.correct +
+    store.intervals.correct +
+    store.chords.correct +
+    store.scales.correct
+  return `${Math.round((correct / store.totalAnswered) * 100)}%`
+})
 
 const fileInput = ref<HTMLInputElement | null>(null)
 const pendingAction = ref<'reset' | 'import' | null>(null)
@@ -125,13 +177,14 @@ const suggestion = computed(() => {
     { label: '认音练习', accuracy: store.accuracy.notes, total: store.notes.total },
     { label: '音程练习', accuracy: store.accuracy.intervals, total: store.intervals.total },
     { label: '和弦练习', accuracy: store.accuracy.chords, total: store.chords.total },
-  ]
+    { label: '音阶练习', accuracy: store.accuracy.scales, total: store.scales.total },
+  ].filter((m) => m.total >= 5)
   const lowest = [...items].sort((a, b) => a.accuracy - b.accuracy)[0]
-  if (lowest.accuracy < 60 && lowest.total >= 5) {
+  if (lowest && lowest.accuracy < 60) {
     return `${lowest.label}正确率偏低（${lowest.accuracy}%），建议回到这一项多练几轮。`
   }
   if (store.streak < 3) return '保持连续练习很重要，试着连续学习 3 天养成习惯。'
-  return '状态不错！可以继续挑战音域更广、含升降号的认音练习。'
+  return '状态不错！可以继续挑战音阶的其他主音，或试试自然小调。'
 })
 </script>
 
@@ -140,8 +193,8 @@ const suggestion = computed(() => {
     <section class="rounded-2xl border border-ink-200 bg-white p-6 sm:p-8">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 class="text-xl font-semibold tracking-tight text-ink-900">学习统计</h1>
-          <p class="mt-1 text-sm text-ink-400">进度保存在本机浏览器，可导出备份</p>
+          <h1 class="text-xl font-semibold tracking-tight text-ink-900">学习看板</h1>
+          <p class="mt-1 text-sm text-ink-400">所有记录只保存在本机浏览器，可导出备份</p>
         </div>
         <div v-if="!pendingAction" class="flex flex-wrap gap-2">
           <button
@@ -201,32 +254,39 @@ const suggestion = computed(() => {
       </div>
       <p v-if="notice" class="mt-4 text-xs font-medium text-brand-600">{{ notice }}</p>
 
-      <div class="mt-6 grid gap-4 sm:grid-cols-3">
-        <div class="flex items-center gap-3 rounded-xl bg-ink-50 p-4">
-          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-500">
-            <AppIcon name="flame" :size="20" />
-          </span>
-          <div>
-            <div class="text-2xl font-bold text-ink-900">{{ store.streak }}</div>
-            <div class="text-xs text-ink-400">连续学习天数</div>
-          </div>
+      <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-xl bg-ink-50 p-4">
+          <div class="text-2xl font-bold text-ink-900">{{ store.streak }}</div>
+          <div class="mt-1 text-xs text-ink-400">连续学习（天）</div>
         </div>
-        <div class="flex items-center gap-3 rounded-xl bg-ink-50 p-4">
-          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-500">
-            <AppIcon name="check" :size="20" />
-          </span>
-          <div>
-            <div class="text-2xl font-bold text-ink-900">{{ store.totalAnswered }}</div>
-            <div class="text-xs text-ink-400">累计答题数</div>
-          </div>
+        <div class="rounded-xl bg-ink-50 p-4">
+          <div class="text-2xl font-bold text-ink-900">{{ store.totalAnswered }}</div>
+          <div class="mt-1 text-xs text-ink-400">累计答题（次）</div>
         </div>
-        <div class="flex items-center gap-3 rounded-xl bg-ink-50 p-4">
-          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-rose-100 text-rose-500">
-            <AppIcon name="rhythm" :size="20" />
-          </span>
-          <div>
-            <div class="text-2xl font-bold text-ink-900">{{ store.rhythmSessions }}</div>
-            <div class="text-xs text-ink-400">节拍器练习次数</div>
+        <div class="rounded-xl bg-ink-50 p-4">
+          <div class="text-2xl font-bold text-brand-600">{{ overallAccuracy }}</div>
+          <div class="mt-1 text-xs text-ink-400">总正确率</div>
+        </div>
+        <div class="rounded-xl bg-ink-50 p-4">
+          <div class="text-2xl font-bold text-ink-900">{{ store.rhythmSessions }}</div>
+          <div class="mt-1 text-xs text-ink-400">节拍练习（次）</div>
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <div class="mb-3 text-xs font-semibold text-ink-500">各模块掌握情况</div>
+        <div class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+          <div v-for="m in modules" :key="m.label" class="flex items-center gap-3">
+            <span class="w-8 shrink-0 text-xs font-medium text-ink-600">{{ m.label }}</span>
+            <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-ink-100">
+              <div
+                class="h-full rounded-full bg-brand-500 transition-all"
+                :style="{ width: `${m.accuracy ?? Math.min((m.total / 10) * 100, 100)}%` }"
+              />
+            </div>
+            <span class="w-14 shrink-0 text-right text-[11px] text-ink-400">
+              {{ m.total ? (m.accuracy !== null ? `${m.accuracy}%` : `${m.total} 次`) : '未开始' }}
+            </span>
           </div>
         </div>
       </div>
@@ -244,36 +304,57 @@ const suggestion = computed(() => {
       <div class="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 class="text-xl font-semibold tracking-tight text-ink-900">学习路径</h2>
-          <p class="mt-1 text-sm text-ink-400">由上到下依次练习，点任意一步即可进入</p>
+          <p class="mt-1 text-sm text-ink-400">按阶段往下练，点任意一张卡片即可进入</p>
         </div>
         <span class="text-xs text-ink-400">每天十分钟，循环着练就有进步</span>
       </div>
-      <ol class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        <li v-for="(s, i) in steps" :key="s.to">
+
+      <div v-for="stage in stages" :key="stage.label" class="mt-6">
+        <div class="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h3 class="text-sm font-semibold text-ink-900">{{ stage.label }}</h3>
+          <span class="text-xs text-ink-400">{{ stage.caption }}</span>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <RouterLink
-            :to="s.to"
+            v-for="p in stage.practices"
+            :key="p.to"
+            :to="p.to"
             class="group flex h-full flex-col rounded-2xl border border-ink-200 p-5 transition-all hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md"
           >
-            <div class="flex items-start justify-between gap-2">
-              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-500 text-sm font-bold text-white">
-                {{ i + 1 }}
+            <div class="flex items-center justify-between">
+              <span class="grid h-9 w-9 place-items-center rounded-xl" :class="p.tone">
+                <AppIcon :name="p.icon" :size="18" />
               </span>
-              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl" :class="s.iconTone">
-                <AppIcon :name="s.icon" :size="18" />
-              </span>
-            </div>
-            <div class="mt-5 text-xs font-medium" :class="s.stageTone">{{ s.stage }}</div>
-            <div class="mt-1 text-base font-semibold text-ink-900">{{ s.title }}</div>
-            <div class="mt-1.5 flex-1 text-sm leading-6 text-ink-500">{{ s.desc }}</div>
-            <div class="mt-4 flex items-center justify-between border-t border-ink-100 pt-3">
-              <span class="text-xs font-medium text-ink-400">{{ s.stat() }}</span>
               <span class="flex items-center gap-0.5 text-xs font-semibold text-brand-600 transition-transform group-hover:translate-x-0.5">
                 去练习 <AppIcon name="arrow" :size="13" />
               </span>
             </div>
+            <div class="mt-4 text-base font-semibold text-ink-900">{{ p.title }}</div>
+            <div class="mt-1.5 flex-1 text-sm leading-6 text-ink-500">{{ p.desc }}</div>
+            <div class="mt-4 border-t border-ink-100 pt-3 text-xs font-medium text-ink-400">{{ p.stat() }}</div>
           </RouterLink>
-        </li>
-      </ol>
+        </div>
+      </div>
+
+      <div class="mt-8 border-t border-ink-100 pt-6">
+        <div class="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h3 class="text-sm font-semibold text-ink-500">第三阶段 · 连起来弹</h3>
+          <span class="text-xs text-ink-400">规划中，先把前面的基础练扎实</span>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            v-for="item in upcoming"
+            :key="item.title"
+            class="rounded-xl border border-dashed border-ink-200 bg-ink-50/40 p-4"
+          >
+            <div class="flex items-center gap-2 text-xs font-semibold text-ink-500">
+              <AppIcon :name="item.icon" :size="15" />
+              {{ item.title }}
+            </div>
+            <p class="mt-2 text-xs leading-5 text-ink-400">{{ item.desc }}</p>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 </template>
