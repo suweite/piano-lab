@@ -4,6 +4,7 @@ defineProps<{ name: string; size?: number; stroke?: number }>()
 const paths: Record<string, string[]> = {
   home: ['M3 10.5 12 3l9 7.5', 'M5.5 9.5V20h13V9.5', 'M10 20v-6h4v6'],
   note: ['M9 18V5l11-2v13', 'M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'M17 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
+  solfege: ['M8 6l4-2v13', 'M5 19h14'],
   interval: ['M4 12h16', 'M4 7v10', 'M20 7v10', 'M9 9v6', 'M15 9v6'],
   chord: ['M5 4v14', 'M12 4v14', 'M19 4v14', 'M2 8h20'],
   rhythm: ['M4 14h3v6H4z', 'M10 8h3v12h-3z', 'M16 4h3v16h-3z'],

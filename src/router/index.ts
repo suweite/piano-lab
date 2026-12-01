@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import NoteView from '@/views/NoteView.vue'
+import SolfegeView from '@/views/SolfegeView.vue'
 import IntervalView from '@/views/IntervalView.vue'
 import ChordView from '@/views/ChordView.vue'
 import RhythmView from '@/views/RhythmView.vue'
@@ -9,6 +10,7 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', name: 'home', component: HomeView, meta: { title: '首页' } },
+    { path: '/solfege', name: 'solfege', component: SolfegeView, meta: { title: '简谱练习' } },
     { path: '/notes', name: 'notes', component: NoteView, meta: { title: '认音练习' } },
     { path: '/intervals', name: 'intervals', component: IntervalView, meta: { title: '音程练习' } },
     { path: '/chords', name: 'chords', component: ChordView, meta: { title: '和弦练习' } },

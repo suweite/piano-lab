@@ -10,8 +10,19 @@ const props = withDefaults(
     compact?: boolean
     disabled?: boolean
     showLabels?: boolean
+    showCLabels?: boolean
+    keyHints?: Record<number, string>
   }>(),
-  { highlight: () => [], startMidi: 48, endMidi: 84, compact: false, disabled: false, showLabels: false },
+  {
+    highlight: () => [],
+    startMidi: 48,
+    endMidi: 84,
+    compact: false,
+    disabled: false,
+    showLabels: false,
+    showCLabels: false,
+    keyHints: () => ({}),
+  },
 )
 
 const emit = defineEmits<{ press: [midi: number] }>()
@@ -73,12 +84,20 @@ function press(midi: number) {
         ]"
         @click="press(midi)"
       >
-        <span
-          v-if="showLabels || isC(midi)"
-          class="mb-2 text-[10px] font-semibold"
-          :class="highlightSet.has(midi) ? 'text-brand-700' : isC(midi) ? 'text-ink-500' : 'text-ink-400'"
-        >
-          {{ showLabels ? label(midi) : `C${Math.floor(midi / 12) - 1}` }}
+        <span class="mb-2 flex flex-col items-center gap-0.5">
+          <span
+            v-if="showLabels || (showCLabels && isC(midi))"
+            class="text-[10px] font-semibold"
+            :class="highlightSet.has(midi) ? 'text-brand-700' : isC(midi) ? 'text-ink-500' : 'text-ink-400'"
+          >
+            {{ showLabels ? label(midi) : `C${Math.floor(midi / 12) - 1}` }}
+          </span>
+          <span
+            v-if="keyHints[midi]"
+            class="rounded border border-ink-200 bg-white/80 px-1 text-[10px] font-bold leading-4 text-brand-600"
+          >
+            {{ keyHints[midi] }}
+          </span>
         </span>
       </button>
     </div>
@@ -103,6 +122,10 @@ function press(midi: number) {
       }"
       :title="label(key.midi)"
       @click="press(key.midi)"
-    />
+    >
+      <span v-if="keyHints[key.midi]" class="absolute inset-x-0 bottom-1 text-center text-[10px] font-bold text-white/90">
+        {{ keyHints[key.midi] }}
+      </span>
+    </button>
   </div>
 </template>

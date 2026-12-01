@@ -164,6 +164,7 @@ newQuestion()
                 :start-midi="55"
                 :end-midi="76"
                 :highlight="showNotes || answered ? notes : []"
+                show-c-labels
               />
             </div>
           </div>

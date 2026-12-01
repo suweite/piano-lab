@@ -8,20 +8,30 @@ const store = useProgressStore()
 
 const steps = [
   {
+    to: '/solfege',
+    icon: 'solfege',
+    title: '简谱练习',
+    stage: '第一步 · 认识记号',
+    desc: '记住 1=do=C，用键盘直接按出对应的白键',
+    iconTone: 'bg-brand-50 text-brand-600',
+    stageTone: 'text-brand-600',
+    stat: () => (store.solfege.total ? `${store.accuracy.solfege}% 正确率` : '从零开始'),
+  },
+  {
     to: '/notes',
     icon: 'note',
     title: '认音练习',
-    stage: '第一步 · 认谱入门',
+    stage: '第二步 · 认谱入门',
     desc: '看五线谱找琴键，从中央 C 建立音位直觉',
-    iconTone: 'bg-brand-50 text-brand-600',
-    stageTone: 'text-brand-600',
+    iconTone: 'bg-rose-100 text-rose-700',
+    stageTone: 'text-rose-700',
     stat: () => (store.notes.total ? `${store.accuracy.notes}% 正确率` : '从零开始'),
   },
   {
     to: '/rhythm',
     icon: 'rhythm',
     title: '节奏节拍',
-    stage: '第二步 · 节奏入门',
+    stage: '第三步 · 节奏入门',
     desc: '用节拍器稳住拍子，练四分、八分与休止',
     iconTone: 'bg-rose-100 text-rose-700',
     stageTone: 'text-rose-700',
@@ -31,7 +41,7 @@ const steps = [
     to: '/intervals',
     icon: 'interval',
     title: '音程练习',
-    stage: '第三步 · 音程听辨',
+    stage: '第四步 · 音程听辨',
     desc: '听两个音的距离，掌握二度到八度听感',
     iconTone: 'bg-mint-100 text-mint-700',
     stageTone: 'text-mint-700',
@@ -41,7 +51,7 @@ const steps = [
     to: '/chords',
     icon: 'chord',
     title: '和弦练习',
-    stage: '第四步 · 和弦色彩',
+    stage: '第五步 · 和弦色彩',
     desc: '辨认大小三和弦与七和弦，理解音乐色彩',
     iconTone: 'bg-amber-100 text-amber-700',
     stageTone: 'text-amber-700',
@@ -109,8 +119,9 @@ function cancelAction() {
 }
 
 const suggestion = computed(() => {
-  if (store.totalAnswered === 0) return '还没有练习记录。建议从「认音练习」开始，每天 10 分钟。'
+  if (store.totalAnswered === 0) return '还没有练习记录。建议从「简谱练习」开始，先记住 1=do=C，每天 10 分钟。'
   const items = [
+    { label: '简谱练习', accuracy: store.accuracy.solfege, total: store.solfege.total },
     { label: '认音练习', accuracy: store.accuracy.notes, total: store.notes.total },
     { label: '音程练习', accuracy: store.accuracy.intervals, total: store.intervals.total },
     { label: '和弦练习', accuracy: store.accuracy.chords, total: store.chords.total },
@@ -237,7 +248,7 @@ const suggestion = computed(() => {
         </div>
         <span class="text-xs text-ink-400">每天十分钟，循环着练就有进步</span>
       </div>
-      <ol class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ol class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <li v-for="(s, i) in steps" :key="s.to">
           <RouterLink
             :to="s.to"

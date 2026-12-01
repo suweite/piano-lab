@@ -7,6 +7,7 @@ interface ProgressState {
   notes: Counter
   intervals: Counter
   chords: Counter
+  solfege: Counter
   rhythmSessions: number
   streak: number
   lastActiveDate: string
@@ -31,6 +32,7 @@ function load(): ProgressState {
     notes: { total: 0, correct: 0 },
     intervals: { total: 0, correct: 0 },
     chords: { total: 0, correct: 0 },
+    solfege: { total: 0, correct: 0 },
     rhythmSessions: 0,
     streak: 0,
     lastActiveDate: '',
@@ -43,6 +45,7 @@ function load(): ProgressState {
       notes: { ...fallback.notes, ...parsed.notes },
       intervals: { ...fallback.intervals, ...parsed.intervals },
       chords: { ...fallback.chords, ...parsed.chords },
+      solfege: { ...fallback.solfege, ...parsed.solfege },
       rhythmSessions: parsed.rhythmSessions ?? 0,
       streak: parsed.streak ?? 0,
       lastActiveDate: parsed.lastActiveDate ?? '',
@@ -77,13 +80,14 @@ export function parseBackup(json: string): ProgressState {
   const nested = outer.progress
   const raw = nested && typeof nested === 'object' ? (nested as Record<string, unknown>) : outer
 
-  const knownKeys = ['notes', 'intervals', 'chords', 'rhythmSessions', 'streak', 'lastActiveDate']
+  const knownKeys = ['notes', 'intervals', 'chords', 'solfege', 'rhythmSessions', 'streak', 'lastActiveDate']
   if (!knownKeys.some((key) => key in raw)) throw new Error('文件不是本应用的学习进度备份')
 
   return {
     notes: normalizeCounter(raw.notes),
     intervals: normalizeCounter(raw.intervals),
     chords: normalizeCounter(raw.chords),
+    solfege: normalizeCounter(raw.solfege),
     rhythmSessions: nonNegativeInt(raw.rhythmSessions),
     streak: nonNegativeInt(raw.streak),
     lastActiveDate: typeof raw.lastActiveDate === 'string' ? raw.lastActiveDate : '',
@@ -94,16 +98,17 @@ export const useProgressStore = defineStore('progress', {
   state: (): ProgressState => load(),
 
   getters: {
-    accuracy(state): Record<'notes' | 'intervals' | 'chords', number> {
+    accuracy(state): Record<'notes' | 'intervals' | 'chords' | 'solfege', number> {
       const rate = (c: Counter) => (c.total === 0 ? 0 : Math.round((c.correct / c.total) * 100))
       return {
         notes: rate(state.notes),
         intervals: rate(state.intervals),
         chords: rate(state.chords),
+        solfege: rate(state.solfege),
       }
     },
     totalAnswered(state): number {
-      return state.notes.total + state.intervals.total + state.chords.total
+      return state.notes.total + state.intervals.total + state.chords.total + state.solfege.total
     },
   },
 
@@ -117,7 +122,7 @@ export const useProgressStore = defineStore('progress', {
       this.streak = this.lastActiveDate === yKey ? this.streak + 1 : 1
       this.lastActiveDate = today
     },
-    recordAnswer(kind: 'notes' | 'intervals' | 'chords', correct: boolean) {
+    recordAnswer(kind: 'notes' | 'intervals' | 'chords' | 'solfege', correct: boolean) {
       this[kind].total += 1
       if (correct) this[kind].correct += 1
       this.markActive()
@@ -130,6 +135,7 @@ export const useProgressStore = defineStore('progress', {
       this.notes = { total: 0, correct: 0 }
       this.intervals = { total: 0, correct: 0 }
       this.chords = { total: 0, correct: 0 }
+      this.solfege = { total: 0, correct: 0 }
       this.rhythmSessions = 0
       this.streak = 0
       this.lastActiveDate = ''

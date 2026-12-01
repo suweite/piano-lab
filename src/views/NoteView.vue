@@ -31,8 +31,9 @@ const difficulty = ref<'white' | 'all'>('white')
 const range = ref<'basic' | 'wide' | 'full'>('basic')
 
 const showGuide = ref(true)
-const showAnswer = ref(true)
+const showAnswer = ref(false)
 const showSymbols = ref(false)
+const showKeyLabels = ref(false)
 
 const target = ref(60)
 const answered = ref(false) // 已答对，锁定等待跳题
@@ -173,7 +174,6 @@ const answerTip = computed(() => {
 
 const currentQuestion = computed(() => Math.min(questionIndex.value, ROUND_SIZE))
 const roundComplete = computed(() => questionIndex.value >= ROUND_SIZE)
-const progressPercent = computed(() => Math.min((questionIndex.value / ROUND_SIZE) * 100, 100))
 
 newQuestion()
 </script>
@@ -277,109 +277,119 @@ newQuestion()
       </div>
     </section>
 
-    <div class="rounded-xl border border-ink-200 bg-white px-4 py-3.5">
-      <div class="flex flex-wrap items-start gap-x-6 gap-y-4">
-        <div class="flex items-center gap-2 pt-1">
-          <span class="rounded-full bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-600">
+    <section class="rounded-2xl border border-ink-200 bg-white p-5 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-ink-100 pb-4">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span class="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-semibold text-brand-600">
             第 {{ currentQuestion }} / {{ ROUND_SIZE }} 题
           </span>
+          <span class="text-xs text-ink-500">已作答 <strong class="font-semibold text-ink-800">{{ sessionTotal }}</strong></span>
+          <span class="text-xs text-ink-500">正确率 <strong class="font-semibold text-ink-800">{{ accuracyLabel }}</strong></span>
+          <span class="text-xs text-ink-400">累计 {{ store.notes.total }} 次 · {{ store.accuracy.notes }}% 正确率</span>
           <span
             v-if="chosen !== null"
-            class="animate-pop-in rounded-full px-2.5 py-1 text-[11px] font-semibold"
+            class="animate-pop-in rounded-full px-2.5 py-1 text-xs font-semibold"
             :class="correct ? 'bg-mint-100 text-mint-700' : 'bg-rose-100 text-rose-700'"
           >
             {{ correct ? '✓ 答对了' : '✗ 答错了，再试试' }}
           </span>
           <span v-if="roundComplete" class="text-[11px] font-semibold text-brand-600">本轮完成</span>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold text-ink-500">出哪些音</span>
-            <div class="flex rounded-lg bg-ink-100 p-0.5">
-              <button
-                v-for="opt in [{ v: 'white', l: '只出白键' }, { v: 'all', l: '含黑键' }] as const"
-                :key="opt.v"
-                class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
-                :class="difficulty === opt.v ? 'bg-white text-brand-600 shadow-sm' : 'text-ink-500 hover:text-ink-900'"
-                @click="setDifficulty(opt.v)"
-              >
-                {{ opt.l }}
-              </button>
+        <button
+          class="text-xs font-semibold text-ink-400 transition-colors hover:text-brand-600"
+          @click="resetSession"
+        >
+          重置本轮
+        </button>
+      </div>
+
+      <div class="relative sm:pt-24">
+        <div class="mb-4 flex flex-wrap items-start gap-x-6 gap-y-3 sm:absolute sm:left-0 sm:top-3 sm:mb-0">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-ink-500">出哪些音</span>
+              <div class="flex rounded-lg bg-ink-100 p-0.5">
+                <button
+                  v-for="opt in [{ v: 'white', l: '只出白键' }, { v: 'all', l: '含黑键' }] as const"
+                  :key="opt.v"
+                  class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+                  :class="difficulty === opt.v ? 'bg-white text-brand-600 shadow-sm' : 'text-ink-500 hover:text-ink-900'"
+                  @click="setDifficulty(opt.v)"
+                >
+                  {{ opt.l }}
+                </button>
+              </div>
             </div>
+            <p class="mt-1.5 text-[11px] leading-4 text-ink-400">
+              白键 = C、D、E、F、G、A、B 七个音；含黑键会加入 # 音，更难
+            </p>
           </div>
-          <p class="mt-1.5 text-[11px] leading-4 text-ink-400">
-            白键 = C、D、E、F、G、A、B 七个音；含黑键会加入 # 音，更难
-          </p>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold text-ink-500">音高范围</span>
-            <div class="flex rounded-lg bg-ink-100 p-0.5">
-              <button
-                v-for="opt in [
-                  { v: 'basic', l: '中央 C 附近' },
-                  { v: 'wide', l: '三个八度' },
-                  { v: 'full', l: '整个键盘' },
-                ] as const"
-                :key="opt.v"
-                class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
-                :class="range === opt.v ? 'bg-white text-brand-600 shadow-sm' : 'text-ink-500 hover:text-ink-900'"
-                @click="setRange(opt.v)"
-              >
-                {{ opt.l }}
-              </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-ink-500">音高范围</span>
+              <div class="flex rounded-lg bg-ink-100 p-0.5">
+                <button
+                  v-for="opt in [
+                    { v: 'basic', l: '中央 C 附近' },
+                    { v: 'wide', l: '三个八度' },
+                    { v: 'full', l: '整个键盘' },
+                  ] as const"
+                  :key="opt.v"
+                  class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+                  :class="range === opt.v ? 'bg-white text-brand-600 shadow-sm' : 'text-ink-500 hover:text-ink-900'"
+                  @click="setRange(opt.v)"
+                >
+                  {{ opt.l }}
+                </button>
+              </div>
             </div>
+            <p class="mt-1.5 text-[11px] leading-4 text-ink-400">
+              中央 C 附近 C4–C5；三个八度 C3–C6；整个键盘 A0–C8（88 键都可能抽到）
+            </p>
           </div>
-          <p class="mt-1.5 text-[11px] leading-4 text-ink-400">
-            中央 C 附近 C4–C5；三个八度 C3–C6；整个键盘 A0–C8（88 键都可能抽到）
-          </p>
         </div>
         <button
-          class="ml-auto flex items-center gap-1.5 rounded-lg bg-ink-100 px-3 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-200"
+          class="mb-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-ink-100 px-3 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-200 sm:absolute sm:right-0 sm:top-3 sm:mb-0 sm:w-auto"
           @click="playTarget"
         >
           <AppIcon name="volume" :size="15" />
           听一听
         </button>
-      </div>
-    </div>
 
-    <section class="rounded-2xl border border-ink-200 bg-white p-5 sm:p-7">
-      <div class="flex justify-center overflow-x-auto py-2">
-        <StaffNotation :midis="[target]" :width="440" :height="150" />
-      </div>
-
-      <div class="mt-1">
-        <button
-          class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 transition-colors hover:text-brand-700"
-          @click="showSymbols = !showSymbols"
-        >
-          <AppIcon name="book" :size="14" />
-          {{ showSymbols ? '收起符号说明' : '谱面上的符号都是什么意思？' }}
-        </button>
-        <div
-          v-if="showSymbols"
-          class="mt-2 grid gap-2 rounded-xl border border-ink-200 bg-ink-50/60 p-3 text-xs leading-5 text-ink-700"
-        >
-          <p>
-            <strong class="font-semibold text-ink-900">谱号（最左边的花体）</strong>：决定五条线对应哪些音。{{ clefDescription }}
-          </p>
-          <p>
-            <strong class="font-semibold text-ink-900">拍号 4/4（上下两个 4）</strong>：下面的 4 表示以四分音符为一拍，上面的 4 表示每小节有 4 拍。
-          </p>
-          <p>
-            <strong class="font-semibold text-ink-900">音符（黑色圆头 + 竖线）</strong>：这是四分音符，占 1 拍。圆头叫符头，它在谱线上的高低决定音高；竖线叫符干，不影响音高。
-          </p>
-          <p>
-            <strong class="font-semibold text-ink-900">五条线与线之间的间</strong>：线和间交替，位置越往上音越高，具体音名对照见上方的读谱入门。
-          </p>
-          <p>
-            <strong class="font-semibold text-ink-900">加线（谱表上下的短横线）</strong>：{{ ledgerDescription }}
-          </p>
+        <div class="flex justify-center overflow-x-auto">
+          <StaffNotation :midis="[target]" :width="440" :height="150" />
         </div>
-      </div>
 
-      <div v-if="showAnswer" class="mt-4 rounded-xl border border-brand-100 bg-brand-50 p-4">
+        <div class="relative mt-2">
+          <div class="mb-2 flex justify-end sm:absolute sm:-top-9 sm:right-0 sm:mb-0">
+            <span class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-ink-500">琴键音名</span>
+              <button
+                type="button"
+                role="switch"
+                :aria-checked="showKeyLabels"
+                class="relative h-5 w-9 shrink-0 rounded-full transition-colors"
+                :class="showKeyLabels ? 'bg-brand-500' : 'bg-ink-300'"
+                :title="showKeyLabels ? '琴键音名已显示，点击隐藏' : '琴键音名已隐藏，点击显示'"
+                @click="showKeyLabels = !showKeyLabels"
+              >
+                <span
+                  class="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all"
+                  :class="showKeyLabels ? 'left-[18px]' : 'left-0.5'"
+                />
+              </button>
+            </span>
+          </div>
+          <PianoKeyboard
+            :start-midi="21"
+            :end-midi="108"
+            :highlight="showAnswer || (answered && correct) ? [target] : []"
+            :show-labels="showKeyLabels"
+            @press="answer"
+          />
+        </div>
+
+      <div v-if="showAnswer" class="mt-5 rounded-xl border border-brand-100 bg-brand-50 p-4">
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <span class="flex items-baseline gap-1.5">
@@ -412,62 +422,41 @@ newQuestion()
       </div>
       <button
         v-else
-        class="mt-4 w-full rounded-xl border border-dashed border-ink-200 py-2.5 text-xs font-medium text-ink-400 transition-colors hover:border-brand-200 hover:text-brand-600"
+        class="mt-5 w-full rounded-xl border border-dashed border-ink-200 py-2.5 text-xs font-medium text-ink-400 transition-colors hover:border-brand-200 hover:text-brand-600"
         @click="showAnswer = true"
       >
         答案已隐藏 · 点击显示答案
       </button>
 
-    </section>
-
-    <section class="rounded-2xl border border-ink-200 bg-white p-4 sm:p-5">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-semibold text-ink-500">虚拟琴键 · 完整 88 键（A0 – C8）</span>
-        <span class="text-xs text-ink-400">蓝色高亮 = 本题答案</span>
-      </div>
-      <PianoKeyboard
-        :start-midi="21"
-        :end-midi="108"
-        :highlight="showAnswer || (answered && correct) ? [target] : []"
-        :show-labels="true"
-        @press="answer"
-      />
-    </section>
-
-    <section class="rounded-2xl border border-ink-200 bg-white p-4 sm:p-5">
-      <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
-        <h2 class="text-sm font-semibold text-ink-900">本轮统计</h2>
-        <div class="flex items-baseline gap-2">
-          <span class="text-2xl font-bold text-ink-900">{{ sessionTotal }}</span>
-          <span class="text-xs text-ink-400">已作答</span>
-        </div>
-        <div class="flex items-baseline gap-2">
-          <span class="text-2xl font-bold text-brand-600">{{ accuracyLabel }}</span>
-          <span class="text-xs text-ink-400">正确率</span>
-        </div>
-        <div class="min-w-[160px] flex-1">
-          <div class="flex items-center justify-between text-xs text-ink-400">
-            <span>本轮进度</span>
-            <span>{{ sessionTotal }} / {{ ROUND_SIZE }}</span>
-          </div>
-          <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ink-100">
-            <div
-              class="h-full rounded-full bg-brand-500 transition-all"
-              :style="{ width: progressPercent + '%' }"
-            />
-          </div>
-        </div>
-        <div class="text-xs text-ink-500">
-          累计练习 <strong class="text-ink-900">{{ store.notes.total }}</strong> 题 · 正确
-          <strong class="text-ink-900">{{ store.notes.correct }}</strong> 题
-        </div>
+      <div class="mt-4">
         <button
-          class="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-3 py-1.5 text-xs font-semibold text-ink-700 transition-colors hover:bg-ink-50"
-          @click="resetSession"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 transition-colors hover:text-brand-700"
+          @click="showSymbols = !showSymbols"
         >
-          <AppIcon name="refresh" :size="14" />
-          重置本轮
+          <AppIcon name="book" :size="14" />
+          {{ showSymbols ? '收起符号说明' : '谱面上的符号都是什么意思？' }}
         </button>
+        <div
+          v-if="showSymbols"
+          class="mt-2 grid gap-2 rounded-xl border border-ink-200 bg-ink-50/60 p-3 text-xs leading-5 text-ink-700"
+        >
+          <p>
+            <strong class="font-semibold text-ink-900">谱号（最左边的花体）</strong>：决定五条线对应哪些音。{{ clefDescription }}
+          </p>
+          <p>
+            <strong class="font-semibold text-ink-900">拍号 4/4（上下两个 4）</strong>：下面的 4 表示以四分音符为一拍，上面的 4 表示每小节有 4 拍。
+          </p>
+          <p>
+            <strong class="font-semibold text-ink-900">音符（黑色圆头 + 竖线）</strong>：这是四分音符，占 1 拍。圆头叫符头，它在谱线上的高低决定音高；竖线叫符干，不影响音高。
+          </p>
+          <p>
+            <strong class="font-semibold text-ink-900">五条线与线之间的间</strong>：线和间交替，位置越往上音越高，具体音名对照见上方的读谱入门。
+          </p>
+          <p>
+            <strong class="font-semibold text-ink-900">加线（谱表上下的短横线）</strong>：{{ ledgerDescription }}
+          </p>
+        </div>
+      </div>
       </div>
     </section>
   </div>

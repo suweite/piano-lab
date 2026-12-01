@@ -10,6 +10,7 @@ const route = useRoute()
 
 const nav = [
   { to: '/', name: 'home', label: '首页' },
+  { to: '/solfege', name: 'solfege', label: '简谱' },
   { to: '/notes', name: 'note', label: '认音' },
   { to: '/rhythm', name: 'rhythm', label: '节奏' },
   { to: '/intervals', name: 'interval', label: '音程' },
@@ -80,7 +81,7 @@ const currentLabel = computed(() => nav.find((n) => n.to === route.path)?.label 
       class="fixed inset-x-0 bottom-0 z-30 border-t border-ink-200 bg-white/95 backdrop-blur-md md:hidden"
       aria-label="移动端导航"
     >
-      <div class="mx-auto grid max-w-lg grid-cols-5">
+      <div class="mx-auto grid max-w-lg grid-cols-6">
         <RouterLink
           v-for="item in nav"
           :key="item.to"
