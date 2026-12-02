@@ -85,6 +85,14 @@ const stages: Stage[] = [
         tone: 'bg-rose-100 text-rose-700',
       },
       {
+        to: '/progressions',
+        icon: 'progression',
+        title: '和弦进行',
+        desc: '听 I–IV–V–I 这类常见顺序，认出和弦怎么连',
+        stat: () => (store.progression.total ? `${store.accuracy.progression}% 正确率` : '从零开始'),
+        tone: 'bg-mint-100 text-mint-700',
+      },
+      {
         to: '/scales',
         icon: 'scale',
         title: '音阶练习',
@@ -140,6 +148,7 @@ const modules = computed(() => [
   { label: '节奏', total: store.rhythmSessions, accuracy: null },
   { label: '音程', total: store.intervals.total, accuracy: store.accuracy.intervals },
   { label: '和弦', total: store.chords.total, accuracy: store.accuracy.chords },
+  { label: '进行', total: store.progression.total, accuracy: store.accuracy.progression },
   { label: '音阶', total: store.scales.total, accuracy: store.accuracy.scales },
   { label: '调号', total: store.keys.total, accuracy: store.accuracy.keys },
   { label: '视奏', total: store.sight.total, accuracy: store.accuracy.sight },
@@ -160,7 +169,8 @@ const overallAccuracy = computed(() => {
     store.sight.correct +
     store.rhythmEar.correct +
     store.songs.correct +
-    store.hands.correct
+    store.hands.correct +
+    store.progression.correct
   return `${Math.round((correct / store.totalAnswered) * 100)}%`
 })
 
@@ -229,6 +239,7 @@ const suggestion = computed(() => {
     { label: '简谱练习', accuracy: store.accuracy.solfege, total: store.solfege.total },
     { label: '认音练习', accuracy: store.accuracy.notes, total: store.notes.total },
     { label: '音程练习', accuracy: store.accuracy.intervals, total: store.intervals.total },
+    { label: '和弦进行', accuracy: store.accuracy.progression, total: store.progression.total },
     { label: '和弦练习', accuracy: store.accuracy.chords, total: store.chords.total },
     { label: '音阶练习', accuracy: store.accuracy.scales, total: store.scales.total },
     { label: '调号与五度圈', accuracy: store.accuracy.keys, total: store.keys.total },
