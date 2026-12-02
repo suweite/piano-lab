@@ -5,6 +5,7 @@ import { useProgressStore, parseBackup } from '@/stores/progress'
 import AppIcon from '@/components/AppIcon.vue'
 import HistoryPanel from '@/components/HistoryPanel.vue'
 import MistakePanel from '@/components/MistakePanel.vue'
+import AchievementPanel from '@/components/AchievementPanel.vue'
 
 const store = useProgressStore()
 
@@ -114,11 +115,6 @@ const stages: Stage[] = [
       },
     ],
   },
-]
-
-const upcoming = [
-  { icon: 'note', title: '曲目库', desc: '从《小星星》开始弹完整曲子' },
-  { icon: 'spark', title: '成就徽章', desc: '连续 7 天、正确率 90% 解锁徽章' },
 ]
 
 const modules = computed(() => [
@@ -316,7 +312,7 @@ const suggestion = computed(() => {
         <div class="mb-3 text-xs font-semibold text-ink-500">各模块掌握情况</div>
         <div class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           <div v-for="m in modules" :key="m.label" class="flex items-center gap-3">
-            <span class="w-8 shrink-0 text-xs font-medium text-ink-600">{{ m.label }}</span>
+            <span class="w-14 shrink-0 whitespace-nowrap text-right text-xs font-medium text-ink-600">{{ m.label }}</span>
             <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-ink-100">
               <div
                 class="h-full rounded-full bg-brand-500 transition-all"
@@ -332,6 +328,7 @@ const suggestion = computed(() => {
 
       <HistoryPanel />
       <MistakePanel />
+      <AchievementPanel />
 
       <div class="mt-5 flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4">
         <AppIcon name="spark" :size="18" class="mt-0.5 shrink-0 text-brand-600" />
@@ -375,26 +372,6 @@ const suggestion = computed(() => {
             <div class="mt-1.5 flex-1 text-sm leading-6 text-ink-500">{{ p.desc }}</div>
             <div class="mt-4 border-t border-ink-100 pt-3 text-xs font-medium text-ink-400">{{ p.stat() }}</div>
           </RouterLink>
-        </div>
-      </div>
-
-      <div class="mt-8 border-t border-ink-100 pt-6">
-        <div class="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 class="text-sm font-semibold text-ink-500">后续规划</h3>
-          <span class="text-xs text-ink-400">规划中，先把前面的基础练扎实</span>
-        </div>
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div
-            v-for="item in upcoming"
-            :key="item.title"
-            class="rounded-xl border border-dashed border-ink-200 bg-ink-50/40 p-4"
-          >
-            <div class="flex items-center gap-2 text-xs font-semibold text-ink-500">
-              <AppIcon :name="item.icon" :size="15" />
-              {{ item.title }}
-            </div>
-            <p class="mt-2 text-xs leading-5 text-ink-400">{{ item.desc }}</p>
-          </div>
         </div>
       </div>
     </section>
