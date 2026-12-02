@@ -1,0 +1,9 @@
+{
+  "name": "@piano-lab/uniappx",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:h5": "echo uni-app x 请使用 HBuilderX 运行"
+  }
+}

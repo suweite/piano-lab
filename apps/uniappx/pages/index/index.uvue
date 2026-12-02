@@ -1,0 +1,50 @@
+<script setup lang="ts">
+import { getCurrentInstance, onUnmounted } from 'vue'
+import { emitNote, listMidiDevices, startMidi, stopMidi } from '@/uni_modules/piano-midi'
+
+const devices = listMidiDevices()
+console.log('initial MIDI devices:', devices.length)
+let webview: ReturnType<typeof uni.createWebViewContext> | null = null
+let unregister: (() => void) | null = null
+
+function sendToWeb(event: unknown) {
+  const payload = JSON.stringify(event)
+  webview?.evalJS(`window.__PIANO_MIDI_NOTE__ && window.__PIANO_MIDI_NOTE__(${payload})`)
+}
+
+function onWebMessage(event: UniWebViewMessageEvent) {
+  console.log('web message:', JSON.stringify(event.detail))
+}
+
+onReady(() => {
+  webview = uni.createWebViewContext('piano-web', getCurrentInstance()?.proxy)
+  unregister = startMidi((note) => {
+    sendToWeb(note)
+  })
+})
+
+onUnmounted(() => {
+  unregister?.()
+  unregister = null
+  stopMidi()
+  webview = null
+})
+</script>
+
+<template>
+  <view class="page">
+    <web-view id="piano-web" class="web" src="/hybrid/index.html" @message="onWebMessage"></web-view>
+  </view>
+</template>
+
+<style>
+.page {
+  width: 100%;
+  height: 100%;
+}
+
+.web {
+  width: 100%;
+  height: 100%;
+}
+</style>

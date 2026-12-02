@@ -1,0 +1,15 @@
+<script setup lang="ts">
+onLaunch(() => {
+  console.log('piano-lab uni-app x shell launched')
+})
+</script>
+
+<template>
+  <slot />
+</template>
+
+<style>
+page {
+  background-color: #f7f8fa;
+}
+</style>

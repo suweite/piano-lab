@@ -1,0 +1,12 @@
+export type PianoMidiNote = {
+  note: number
+  velocity: number
+  type: string
+  timestamp: number
+}
+
+export type PianoMidiCallback = (event: PianoMidiNote) => void
+
+export type StartMidi = (callback: PianoMidiCallback) => () => void
+export type StopMidi = () => void
+export type ListMidiDevices = () => string[]

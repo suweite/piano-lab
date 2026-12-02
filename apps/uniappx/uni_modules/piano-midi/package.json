@@ -1,0 +1,7 @@
+{
+  "id": "piano-midi",
+  "displayName": "钢琴 MIDI 桥接插件",
+  "version": "0.1.0",
+  "description": "uni-app x 外壳通过 CoreMIDI / Android MidiManager 接收电钢琴音符，并转发给 web-view 页面",
+  "uni_modules": {}
+}

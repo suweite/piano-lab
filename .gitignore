@@ -30,3 +30,15 @@ Thumbs.db
 
 # WorkBuddy 本地工作日志（项目级 skill 仍会被追踪）
 .workbuddy/memory/
+
+# 原生壳生成的 Web 产物与缓存
+apps/capacitor/ios/App/App/public/
+apps/capacitor/android/app/src/main/assets/public/
+apps/uniappx/unpackage/
+apps/uniappx/hybrid/index.html
+apps/uniappx/hybrid/assets/
+apps/uniappx/hybrid/*.js
+apps/uniappx/hybrid/*.css
+apps/capacitor/ios/App/Pods/
+apps/capacitor/android/.gradle/
+

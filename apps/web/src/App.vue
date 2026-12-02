@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useProgressStore, usePersistProgress } from '@/stores/progress'
 import { useAudioStore, usePersistAudio } from '@/stores/audio'
+import { initMidi } from '@/composables/useMidi'
 import AppIcon from '@/components/AppIcon.vue'
+
+onMounted(initMidi)
 
 const store = useProgressStore()
 usePersistProgress(store)

@@ -1,0 +1,26 @@
+import type { PianoMidiCallback, ListMidiDevices, StartMidi, StopMidi } from '../interface.uts'
+
+let callbacks: PianoMidiCallback[] = []
+
+export const emitNote: PianoMidiCallback = function (event) {
+  callbacks.forEach((cb) => cb(event))
+}
+
+export const startMidi: StartMidi = function (callback) {
+  callbacks.push(callback)
+  // 原生接入点：CoreMIDI 回调收到 Note On/Off 后调用 emitNote。
+  // 可复用 packages/midi-native/ios/PianoMidi.swift 中的 PianoMidiParser。
+  return function () {
+    const index = callbacks.indexOf(callback)
+    if (index >= 0) callbacks.splice(index, 1)
+  }
+}
+
+export const stopMidi: StopMidi = function () {
+  callbacks = []
+}
+
+export const listMidiDevices: ListMidiDevices = function (): string[] {
+  // 原生接入点：从 CoreMIDI 枚举设备名称。
+  return []
+}

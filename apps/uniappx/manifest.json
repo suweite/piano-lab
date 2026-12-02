@@ -1,0 +1,33 @@
+{
+  "name": "琴键识谱",
+  "appid": "__UNI__PIANOLAB",
+  "description": "电钢琴五线谱自学练习 · uni-app x 外壳",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "app-plus": {
+    "usingComponents": true,
+    "permission": {
+      "android": {
+        "uses-permission": [
+          {
+            "name": "android.permission.BLUETOOTH_CONNECT"
+          }
+        ]
+      }
+    },
+    "distribute": {
+      "android": {
+        "minSdkVersion": 23,
+        "usesPermission": [
+          "android.permission.BLUETOOTH_CONNECT"
+        ]
+      },
+      "ios": {
+        "infoplist": {
+          "NSBluetoothAlwaysUsageDescription": "用于连接蓝牙 MIDI 电钢琴",
+          "NSLocalNetworkUsageDescription": "用于连接网络 MIDI 设备"
+        }
+      }
+    }
+  }
+}
