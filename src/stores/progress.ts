@@ -11,6 +11,7 @@ interface ProgressState {
   scales: Counter
   keys: Counter
   sight: Counter
+  rhythmEar: Counter
   rhythmSessions: number
   streak: number
   lastActiveDate: string
@@ -39,6 +40,7 @@ function load(): ProgressState {
     scales: { total: 0, correct: 0 },
     keys: { total: 0, correct: 0 },
     sight: { total: 0, correct: 0 },
+    rhythmEar: { total: 0, correct: 0 },
     rhythmSessions: 0,
     streak: 0,
     lastActiveDate: '',
@@ -55,6 +57,7 @@ function load(): ProgressState {
       scales: { ...fallback.scales, ...parsed.scales },
       keys: { ...fallback.keys, ...parsed.keys },
       sight: { ...fallback.sight, ...parsed.sight },
+      rhythmEar: { ...fallback.rhythmEar, ...parsed.rhythmEar },
       rhythmSessions: parsed.rhythmSessions ?? 0,
       streak: parsed.streak ?? 0,
       lastActiveDate: parsed.lastActiveDate ?? '',
@@ -89,7 +92,7 @@ export function parseBackup(json: string): ProgressState {
   const nested = outer.progress
   const raw = nested && typeof nested === 'object' ? (nested as Record<string, unknown>) : outer
 
-  const knownKeys = ['notes', 'intervals', 'chords', 'solfege', 'scales', 'keys', 'sight', 'rhythmSessions', 'streak', 'lastActiveDate']
+  const knownKeys = ['notes', 'intervals', 'chords', 'solfege', 'scales', 'keys', 'sight', 'rhythmEar', 'rhythmSessions', 'streak', 'lastActiveDate']
   if (!knownKeys.some((key) => key in raw)) throw new Error('文件不是本应用的学习进度备份')
 
   return {
@@ -100,6 +103,7 @@ export function parseBackup(json: string): ProgressState {
     scales: normalizeCounter(raw.scales),
     keys: normalizeCounter(raw.keys),
     sight: normalizeCounter(raw.sight),
+    rhythmEar: normalizeCounter(raw.rhythmEar),
     rhythmSessions: nonNegativeInt(raw.rhythmSessions),
     streak: nonNegativeInt(raw.streak),
     lastActiveDate: typeof raw.lastActiveDate === 'string' ? raw.lastActiveDate : '',
@@ -110,7 +114,7 @@ export const useProgressStore = defineStore('progress', {
   state: (): ProgressState => load(),
 
   getters: {
-    accuracy(state): Record<'notes' | 'intervals' | 'chords' | 'solfege' | 'scales' | 'keys' | 'sight', number> {
+    accuracy(state): Record<'notes' | 'intervals' | 'chords' | 'solfege' | 'scales' | 'keys' | 'sight' | 'rhythmEar', number> {
       const rate = (c: Counter) => (c.total === 0 ? 0 : Math.round((c.correct / c.total) * 100))
       return {
         notes: rate(state.notes),
@@ -120,6 +124,7 @@ export const useProgressStore = defineStore('progress', {
         scales: rate(state.scales),
         keys: rate(state.keys),
         sight: rate(state.sight),
+        rhythmEar: rate(state.rhythmEar),
       }
     },
     totalAnswered(state): number {
@@ -130,7 +135,8 @@ export const useProgressStore = defineStore('progress', {
         state.solfege.total +
         state.scales.total +
         state.keys.total +
-        state.sight.total
+        state.sight.total +
+        state.rhythmEar.total
       )
     },
   },
@@ -145,7 +151,7 @@ export const useProgressStore = defineStore('progress', {
       this.streak = this.lastActiveDate === yKey ? this.streak + 1 : 1
       this.lastActiveDate = today
     },
-    recordAnswer(kind: 'notes' | 'intervals' | 'chords' | 'solfege' | 'scales' | 'keys' | 'sight', correct: boolean) {
+    recordAnswer(kind: 'notes' | 'intervals' | 'chords' | 'solfege' | 'scales' | 'keys' | 'sight' | 'rhythmEar', correct: boolean) {
       this[kind].total += 1
       if (correct) this[kind].correct += 1
       this.markActive()
@@ -162,6 +168,7 @@ export const useProgressStore = defineStore('progress', {
       this.scales = { total: 0, correct: 0 }
       this.keys = { total: 0, correct: 0 }
       this.sight = { total: 0, correct: 0 }
+      this.rhythmEar = { total: 0, correct: 0 }
       this.rhythmSessions = 0
       this.streak = 0
       this.lastActiveDate = ''

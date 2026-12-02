@@ -50,6 +50,14 @@ const stages: Stage[] = [
         stat: () => (store.rhythmSessions ? `已练 ${store.rhythmSessions} 次` : '从零开始'),
         tone: 'bg-amber-100 text-amber-700',
       },
+      {
+        to: '/rhythm-ear',
+        icon: 'ear',
+        title: '节奏听辨',
+        desc: '听一小节节奏，选出对应的节奏型',
+        stat: () => (store.rhythmEar.total ? `${store.accuracy.rhythmEar}% 正确率` : '从零开始'),
+        tone: 'bg-mint-100 text-mint-700',
+      },
     ],
   },
   {
@@ -120,6 +128,7 @@ const modules = computed(() => [
   { label: '音阶', total: store.scales.total, accuracy: store.accuracy.scales },
   { label: '调号', total: store.keys.total, accuracy: store.accuracy.keys },
   { label: '视奏', total: store.sight.total, accuracy: store.accuracy.sight },
+  { label: '节奏听辨', total: store.rhythmEar.total, accuracy: store.accuracy.rhythmEar },
 ])
 
 const overallAccuracy = computed(() => {
@@ -131,7 +140,8 @@ const overallAccuracy = computed(() => {
     store.chords.correct +
     store.scales.correct +
     store.keys.correct +
-    store.sight.correct
+    store.sight.correct +
+    store.rhythmEar.correct
   return `${Math.round((correct / store.totalAnswered) * 100)}%`
 })
 
@@ -204,6 +214,7 @@ const suggestion = computed(() => {
     { label: '音阶练习', accuracy: store.accuracy.scales, total: store.scales.total },
     { label: '调号与五度圈', accuracy: store.accuracy.keys, total: store.keys.total },
     { label: '视奏训练', accuracy: store.accuracy.sight, total: store.sight.total },
+    { label: '节奏听辨', accuracy: store.accuracy.rhythmEar, total: store.rhythmEar.total },
   ].filter((m) => m.total >= 5)
   const lowest = [...items].sort((a, b) => a.accuracy - b.accuracy)[0]
   if (lowest && lowest.accuracy < 60) {

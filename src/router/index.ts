@@ -8,6 +8,7 @@ import RhythmView from '@/views/RhythmView.vue'
 import ScaleView from '@/views/ScaleView.vue'
 import KeySignatureView from '@/views/KeySignatureView.vue'
 import SightView from '@/views/SightView.vue'
+import RhythmEarView from '@/views/RhythmEarView.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -21,6 +22,7 @@ const router = createRouter({
     { path: '/scales', name: 'scales', component: ScaleView, meta: { title: '音阶练习' } },
     { path: '/keys', name: 'keys', component: KeySignatureView, meta: { title: '调号与五度圈' } },
     { path: '/sight', name: 'sight', component: SightView, meta: { title: '视奏训练' } },
+    { path: '/rhythm-ear', name: 'rhythmEar', component: RhythmEarView, meta: { title: '节奏听辨' } },
   ],
   scrollBehavior: () => ({ top: 0 }),
 })

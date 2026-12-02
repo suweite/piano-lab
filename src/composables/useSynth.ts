@@ -50,9 +50,9 @@ export function playChord(midis: number[], duration = 1.2, stagger = 0.04) {
   midis.forEach((m, i) => playMidi(m, duration, i * stagger))
 }
 
-export function playClick(accent = false) {
+export function playClick(accent = false, delay = 0) {
   const context = getContext()
-  const start = context.currentTime
+  const start = context.currentTime + delay
   const osc = context.createOscillator()
   const gain = context.createGain()
   osc.type = 'square'
