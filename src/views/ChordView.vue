@@ -81,6 +81,9 @@ function answer(index: number) {
   correct.value = index === chordIndex.value
   sessionTotal.value += 1
   store.recordAnswer('chords', correct.value)
+  if (!correct.value) {
+    store.recordMistake('chords', `和弦：以 ${midiToName(root.value)} 为根音`, answerTip.value, CHORDS[index]?.name ?? String(index))
+  }
 
   if (correct.value) {
     sessionCorrect.value += 1

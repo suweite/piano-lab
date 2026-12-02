@@ -159,6 +159,12 @@ function press(midi: number) {
     }
   } else {
     feedback.value = 'wrong'
+    store.recordMistake(
+      'sight',
+      `视奏：乐句第 ${playedIndex.value + 1} 个音`,
+      `这里应弹 ${midiToName(currentNote.value)}，看准它在线间的位置再按。`,
+      midiToName(midi),
+    )
   }
 }
 

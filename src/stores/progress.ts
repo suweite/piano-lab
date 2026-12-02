@@ -4,6 +4,28 @@ import { watch } from 'vue'
 type Counter = { total: number; correct: number }
 type DailyLog = Record<string, Counter>
 
+export type MistakeModule = 'notes' | 'intervals' | 'chords' | 'solfege' | 'scales' | 'keys' | 'sight' | 'rhythmEar'
+export type Mistake = {
+  id: string
+  module: MistakeModule
+  question: string
+  answer: string
+  wrong: string
+  count: number
+  lastAt: number
+}
+
+export const MISTAKE_MODULE_NAMES: Record<MistakeModule, string> = {
+  notes: '认音',
+  intervals: '音程',
+  chords: '和弦',
+  solfege: '简谱',
+  scales: '音阶',
+  keys: '调号',
+  sight: '视奏',
+  rhythmEar: '节奏听辨',
+}
+
 interface ProgressState {
   notes: Counter
   intervals: Counter
@@ -15,6 +37,7 @@ interface ProgressState {
   rhythmEar: Counter
   rhythmSessions: number
   daily: DailyLog
+  mistakes: Mistake[]
   streak: number
   lastActiveDate: string
 }
@@ -45,6 +68,7 @@ function load(): ProgressState {
     rhythmEar: { total: 0, correct: 0 },
     rhythmSessions: 0,
     daily: {},
+    mistakes: [],
     streak: 0,
     lastActiveDate: '',
   }
@@ -63,6 +87,7 @@ function load(): ProgressState {
       rhythmEar: { ...fallback.rhythmEar, ...parsed.rhythmEar },
       rhythmSessions: parsed.rhythmSessions ?? 0,
       daily: normalizeDaily(parsed.daily),
+      mistakes: normalizeMistakes(parsed.mistakes),
       streak: parsed.streak ?? 0,
       lastActiveDate: parsed.lastActiveDate ?? '',
     }
@@ -95,6 +120,32 @@ function normalizeDaily(value: unknown): DailyLog {
   return result
 }
 
+const mistakeModules: MistakeModule[] = ['notes', 'intervals', 'chords', 'solfege', 'scales', 'keys', 'sight', 'rhythmEar']
+
+function normalizeMistakes(value: unknown): Mistake[] {
+  if (!Array.isArray(value)) return []
+  const result: Mistake[] = []
+  for (const raw of value.slice(0, 200)) {
+    if (!raw || typeof raw !== 'object') continue
+    const item = raw as Record<string, unknown>
+    const module = item.module
+    if (typeof module !== 'string' || !mistakeModules.includes(module as MistakeModule)) continue
+    const question = typeof item.question === 'string' ? item.question.slice(0, 200) : ''
+    const answer = typeof item.answer === 'string' ? item.answer.slice(0, 300) : ''
+    if (!question || !answer) continue
+    result.push({
+      id: typeof item.id === 'string' ? item.id.slice(0, 240) : `${module}|${question}`,
+      module: module as MistakeModule,
+      question,
+      answer,
+      wrong: typeof item.wrong === 'string' ? item.wrong.slice(0, 80) : '',
+      count: Math.max(1, Math.min(nonNegativeInt(item.count), 9999)),
+      lastAt: nonNegativeInt(item.lastAt),
+    })
+  }
+  return result
+}
+
 export function parseBackup(json: string): ProgressState {
   let parsed: unknown
   try {
@@ -108,7 +159,7 @@ export function parseBackup(json: string): ProgressState {
   const nested = outer.progress
   const raw = nested && typeof nested === 'object' ? (nested as Record<string, unknown>) : outer
 
-  const knownKeys = ['notes', 'intervals', 'chords', 'solfege', 'scales', 'keys', 'sight', 'rhythmEar', 'rhythmSessions', 'daily', 'streak', 'lastActiveDate']
+  const knownKeys = ['notes', 'intervals', 'chords', 'solfege', 'scales', 'keys', 'sight', 'rhythmEar', 'rhythmSessions', 'daily', 'mistakes', 'streak', 'lastActiveDate']
   if (!knownKeys.some((key) => key in raw)) throw new Error('文件不是本应用的学习进度备份')
 
   return {
@@ -122,6 +173,7 @@ export function parseBackup(json: string): ProgressState {
     rhythmEar: normalizeCounter(raw.rhythmEar),
     rhythmSessions: nonNegativeInt(raw.rhythmSessions),
     daily: normalizeDaily(raw.daily),
+    mistakes: normalizeMistakes(raw.mistakes),
     streak: nonNegativeInt(raw.streak),
     lastActiveDate: typeof raw.lastActiveDate === 'string' ? raw.lastActiveDate : '',
   }
@@ -177,6 +229,33 @@ export const useProgressStore = defineStore('progress', {
       if (correct) this.daily[today].correct += 1
       this.markActive()
     },
+    recordMistake(module: MistakeModule, question: string, answer: string, wrong = '') {
+      const id = `${module}|${question}`
+      const existing = this.mistakes.find((m) => m.id === id)
+      if (existing) {
+        existing.count += 1
+        existing.lastAt = Date.now()
+        existing.wrong = wrong || existing.wrong
+        existing.answer = answer
+        return
+      }
+      this.mistakes.unshift({
+        id,
+        module,
+        question: question.slice(0, 200),
+        answer: answer.slice(0, 300),
+        wrong: wrong.slice(0, 80),
+        count: 1,
+        lastAt: Date.now(),
+      })
+      if (this.mistakes.length > 200) this.mistakes.length = 200
+    },
+    removeMistake(id: string) {
+      this.mistakes = this.mistakes.filter((m) => m.id !== id)
+    },
+    clearMistakes() {
+      this.mistakes = []
+    },
     recordRhythm() {
       this.rhythmSessions += 1
       this.markActive()
@@ -192,6 +271,7 @@ export const useProgressStore = defineStore('progress', {
       this.rhythmEar = { total: 0, correct: 0 }
       this.rhythmSessions = 0
       this.daily = {}
+      this.mistakes = []
       this.streak = 0
       this.lastActiveDate = ''
     },

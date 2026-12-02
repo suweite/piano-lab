@@ -78,6 +78,9 @@ function choose(p: Pattern) {
   selectedId.value = p.id
   const correct = p.id === answer.value.id
   store.recordAnswer('rhythmEar', correct)
+  if (!correct) {
+    store.recordMistake('rhythmEar', '节奏听辨：听到的这段节奏', `答案是「${answer.value.name}」：${answer.value.desc}`, p.name)
+  }
   if (correct) {
     roundCorrect.value += 1
     nextTimer = setTimeout(nextQuestion, 1300)
@@ -89,6 +92,7 @@ function reveal() {
   selectedId.value = answer.value.id
   revealed.value = true
   store.recordAnswer('rhythmEar', false)
+  store.recordMistake('rhythmEar', '节奏听辨：听到的这段节奏', `答案是「${answer.value.name}」：${answer.value.desc}`)
   nextTimer = setTimeout(nextQuestion, 1300)
 }
 

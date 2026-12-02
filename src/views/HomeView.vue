@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import { useProgressStore, parseBackup } from '@/stores/progress'
 import AppIcon from '@/components/AppIcon.vue'
 import HistoryPanel from '@/components/HistoryPanel.vue'
+import MistakePanel from '@/components/MistakePanel.vue'
 
 const store = useProgressStore()
 
@@ -330,6 +331,7 @@ const suggestion = computed(() => {
       </div>
 
       <HistoryPanel />
+      <MistakePanel />
 
       <div class="mt-5 flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4">
         <AppIcon name="spark" :size="18" class="mt-0.5 shrink-0 text-brand-600" />

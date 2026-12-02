@@ -121,6 +121,10 @@ function answer(id: string) {
   correct.value = id === questionKeyId.value
   sessionTotal.value += 1
   store.recordAnswer('keys', correct.value)
+  if (!correct.value) {
+    const prompt = mode.value === 'sign-to-tonic' ? `${signText.value} 是哪个大调` : `主音 ${questionKey.value.label} 的调号`
+    store.recordMistake('keys', `调号：${prompt}`, answerText.value, optionLabel(selectedKey.value))
+  }
 
   if (correct.value) {
     sessionCorrect.value += 1

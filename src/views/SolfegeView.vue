@@ -129,6 +129,9 @@ function press(midi: number) {
   correct.value = midi === target.value
   sessionTotal.value += 1
   store.recordAnswer('solfege', correct.value)
+  if (!correct.value) {
+    store.recordMistake('solfege', `简谱：数字 ${numberLabel.value}（${syllable.value}）`, answerText.value, NOTE_NAMES[midi % 12] || String(midi))
+  }
 
   if (correct.value) {
     sessionCorrect.value += 1

@@ -72,6 +72,9 @@ function answer(midi: number) {
   correct.value = midi === target.value
   sessionTotal.value += 1
   store.recordAnswer('notes', correct.value)
+  if (!correct.value) {
+    store.recordMistake('notes', `认音：${answerName.value}${answerSyllable.value ? `（唱作 ${answerSyllable.value}）` : ''}`, answerTip.value, midiToName(midi))
+  }
 
   if (correct.value) {
     sessionCorrect.value += 1

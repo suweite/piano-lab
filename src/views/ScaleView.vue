@@ -116,6 +116,12 @@ function pressKey(midi: number) {
   } else {
     mistakes.value += 1
     feedback.value = 'wrong'
+    store.recordMistake(
+      'scales',
+      `音阶：${scaleName.value} 的第 ${played.value + 1} 个音`,
+      answerText.value,
+      midiToName(midi),
+    )
   }
 }
 

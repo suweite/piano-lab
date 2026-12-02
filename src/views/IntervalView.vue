@@ -88,6 +88,14 @@ function answer(value: number) {
   correct.value = value === semitones.value
   sessionTotal.value += 1
   store.recordAnswer('intervals', correct.value)
+  if (!correct.value) {
+    store.recordMistake(
+      'intervals',
+      `音程：${midiToName(root.value)} → ${midiToName(upper.value)}`,
+      `${answerInterval.value?.name ?? ''} · ${answerTip.value}`,
+      INTERVALS.find((i) => i.semitones === value)?.name ?? String(value),
+    )
+  }
 
   if (correct.value) {
     sessionCorrect.value += 1
