@@ -21,6 +21,7 @@ const routes: Record<MistakeModule, string> = {
   sight: '/sight',
   rhythmEar: '/rhythm-ear',
   songs: '/songs',
+  hands: '/hands',
 }
 
 const moduleOptions = computed(() => {

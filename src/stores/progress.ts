@@ -4,7 +4,7 @@ import { watch } from 'vue'
 type Counter = { total: number; correct: number }
 type DailyLog = Record<string, Counter>
 
-export type MistakeModule = 'notes' | 'intervals' | 'chords' | 'solfege' | 'scales' | 'keys' | 'sight' | 'rhythmEar' | 'songs'
+export type MistakeModule = 'notes' | 'intervals' | 'chords' | 'solfege' | 'scales' | 'keys' | 'sight' | 'rhythmEar' | 'songs' | 'hands'
 export type Mistake = {
   id: string
   module: MistakeModule
@@ -25,6 +25,7 @@ export const MISTAKE_MODULE_NAMES: Record<MistakeModule, string> = {
   sight: '视奏',
   rhythmEar: '节奏听辨',
   songs: '曲目库',
+  hands: '双手配合',
 }
 
 interface ProgressState {
@@ -37,6 +38,7 @@ interface ProgressState {
   sight: Counter
   rhythmEar: Counter
   songs: Counter
+  hands: Counter
   rhythmSessions: number
   daily: DailyLog
   mistakes: Mistake[]
@@ -69,6 +71,7 @@ function load(): ProgressState {
     sight: { total: 0, correct: 0 },
     rhythmEar: { total: 0, correct: 0 },
     songs: { total: 0, correct: 0 },
+    hands: { total: 0, correct: 0 },
     rhythmSessions: 0,
     daily: {},
     mistakes: [],
@@ -89,6 +92,7 @@ function load(): ProgressState {
       sight: { ...fallback.sight, ...parsed.sight },
       rhythmEar: { ...fallback.rhythmEar, ...parsed.rhythmEar },
       songs: { ...fallback.songs, ...parsed.songs },
+      hands: { ...fallback.hands, ...parsed.hands },
       rhythmSessions: parsed.rhythmSessions ?? 0,
       daily: normalizeDaily(parsed.daily),
       mistakes: normalizeMistakes(parsed.mistakes),
@@ -124,7 +128,7 @@ function normalizeDaily(value: unknown): DailyLog {
   return result
 }
 
-const mistakeModules: MistakeModule[] = ['notes', 'intervals', 'chords', 'solfege', 'scales', 'keys', 'sight', 'rhythmEar', 'songs']
+const mistakeModules: MistakeModule[] = ['notes', 'intervals', 'chords', 'solfege', 'scales', 'keys', 'sight', 'rhythmEar', 'songs', 'hands']
 
 function normalizeMistakes(value: unknown): Mistake[] {
   if (!Array.isArray(value)) return []
@@ -163,7 +167,7 @@ export function parseBackup(json: string): ProgressState {
   const nested = outer.progress
   const raw = nested && typeof nested === 'object' ? (nested as Record<string, unknown>) : outer
 
-  const knownKeys = ['notes', 'intervals', 'chords', 'solfege', 'scales', 'keys', 'sight', 'rhythmEar', 'songs', 'rhythmSessions', 'daily', 'mistakes', 'streak', 'lastActiveDate']
+  const knownKeys = ['notes', 'intervals', 'chords', 'solfege', 'scales', 'keys', 'sight', 'rhythmEar', 'songs', 'hands', 'rhythmSessions', 'daily', 'mistakes', 'streak', 'lastActiveDate']
   if (!knownKeys.some((key) => key in raw)) throw new Error('文件不是本应用的学习进度备份')
 
   return {
@@ -176,6 +180,7 @@ export function parseBackup(json: string): ProgressState {
     sight: normalizeCounter(raw.sight),
     rhythmEar: normalizeCounter(raw.rhythmEar),
     songs: normalizeCounter(raw.songs),
+    hands: normalizeCounter(raw.hands),
     rhythmSessions: nonNegativeInt(raw.rhythmSessions),
     daily: normalizeDaily(raw.daily),
     mistakes: normalizeMistakes(raw.mistakes),
@@ -188,7 +193,7 @@ export const useProgressStore = defineStore('progress', {
   state: (): ProgressState => load(),
 
   getters: {
-    accuracy(state): Record<'notes' | 'intervals' | 'chords' | 'solfege' | 'scales' | 'keys' | 'sight' | 'rhythmEar' | 'songs', number> {
+    accuracy(state): Record<'notes' | 'intervals' | 'chords' | 'solfege' | 'scales' | 'keys' | 'sight' | 'rhythmEar' | 'songs' | 'hands', number> {
       const rate = (c: Counter) => (c.total === 0 ? 0 : Math.round((c.correct / c.total) * 100))
       return {
         notes: rate(state.notes),
@@ -200,6 +205,7 @@ export const useProgressStore = defineStore('progress', {
         sight: rate(state.sight),
         rhythmEar: rate(state.rhythmEar),
         songs: rate(state.songs),
+        hands: rate(state.hands),
       }
     },
     totalAnswered(state): number {
@@ -212,7 +218,8 @@ export const useProgressStore = defineStore('progress', {
         state.keys.total +
         state.sight.total +
         state.rhythmEar.total +
-        state.songs.total
+        state.songs.total +
+        state.hands.total
       )
     },
   },
@@ -227,7 +234,7 @@ export const useProgressStore = defineStore('progress', {
       this.streak = this.lastActiveDate === yKey ? this.streak + 1 : 1
       this.lastActiveDate = today
     },
-    recordAnswer(kind: 'notes' | 'intervals' | 'chords' | 'solfege' | 'scales' | 'keys' | 'sight' | 'rhythmEar' | 'songs', correct: boolean) {
+    recordAnswer(kind: 'notes' | 'intervals' | 'chords' | 'solfege' | 'scales' | 'keys' | 'sight' | 'rhythmEar' | 'songs' | 'hands', correct: boolean) {
       this[kind].total += 1
       if (correct) this[kind].correct += 1
       const today = todayKey()
@@ -277,6 +284,7 @@ export const useProgressStore = defineStore('progress', {
       this.sight = { total: 0, correct: 0 }
       this.rhythmEar = { total: 0, correct: 0 }
       this.songs = { total: 0, correct: 0 }
+      this.hands = { total: 0, correct: 0 }
       this.rhythmSessions = 0
       this.daily = {}
       this.mistakes = []

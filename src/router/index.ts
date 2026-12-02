@@ -10,6 +10,7 @@ import KeySignatureView from '@/views/KeySignatureView.vue'
 import SightView from '@/views/SightView.vue'
 import RhythmEarView from '@/views/RhythmEarView.vue'
 import SongsView from '@/views/SongsView.vue'
+import HandsView from '@/views/HandsView.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -25,6 +26,7 @@ const router = createRouter({
     { path: '/sight', name: 'sight', component: SightView, meta: { title: '视奏训练' } },
     { path: '/rhythm-ear', name: 'rhythmEar', component: RhythmEarView, meta: { title: '节奏听辨' } },
     { path: '/songs', name: 'songs', component: SongsView, meta: { title: '曲目库' } },
+    { path: '/hands', name: 'hands', component: HandsView, meta: { title: '双手配合练习' } },
   ],
   scrollBehavior: () => ({ top: 0 }),
 })

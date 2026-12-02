@@ -122,6 +122,14 @@ const stages: Stage[] = [
         stat: () => (store.songs.total ? `${store.accuracy.songs}% 正确率` : '从零开始'),
         tone: 'bg-brand-50 text-brand-600',
       },
+      {
+        to: '/hands',
+        icon: 'hands',
+        title: '双手配合',
+        desc: '先右手再左手，最后看大谱表合起来弹',
+        stat: () => (store.hands.total ? `${store.accuracy.hands}% 正确率` : '从零开始'),
+        tone: 'bg-amber-100 text-amber-700',
+      },
     ],
   },
 ]
@@ -137,6 +145,7 @@ const modules = computed(() => [
   { label: '视奏', total: store.sight.total, accuracy: store.accuracy.sight },
   { label: '节奏听辨', total: store.rhythmEar.total, accuracy: store.accuracy.rhythmEar },
   { label: '曲目', total: store.songs.total, accuracy: store.accuracy.songs },
+  { label: '双手', total: store.hands.total, accuracy: store.accuracy.hands },
 ])
 
 const overallAccuracy = computed(() => {
@@ -150,7 +159,8 @@ const overallAccuracy = computed(() => {
     store.keys.correct +
     store.sight.correct +
     store.rhythmEar.correct +
-    store.songs.correct
+    store.songs.correct +
+    store.hands.correct
   return `${Math.round((correct / store.totalAnswered) * 100)}%`
 })
 
@@ -225,6 +235,7 @@ const suggestion = computed(() => {
     { label: '视奏训练', accuracy: store.accuracy.sight, total: store.sight.total },
     { label: '节奏听辨', accuracy: store.accuracy.rhythmEar, total: store.rhythmEar.total },
     { label: '曲目库', accuracy: store.accuracy.songs, total: store.songs.total },
+    { label: '双手配合', accuracy: store.accuracy.hands, total: store.hands.total },
   ].filter((m) => m.total >= 5)
   const lowest = [...items].sort((a, b) => a.accuracy - b.accuracy)[0]
   if (lowest && lowest.accuracy < 60) {
