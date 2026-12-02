@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useProgressStore, parseBackup } from '@/stores/progress'
 import AppIcon from '@/components/AppIcon.vue'
+import HistoryPanel from '@/components/HistoryPanel.vue'
 
 const store = useProgressStore()
 
@@ -116,7 +117,7 @@ const stages: Stage[] = [
 
 const upcoming = [
   { icon: 'note', title: '曲目库', desc: '从《小星星》开始弹完整曲子' },
-  { icon: 'spark', title: '练习曲线与成就', desc: '看见每天的进步' },
+  { icon: 'spark', title: '成就徽章', desc: '连续 7 天、正确率 90% 解锁徽章' },
 ]
 
 const modules = computed(() => [
@@ -327,6 +328,8 @@ const suggestion = computed(() => {
           </div>
         </div>
       </div>
+
+      <HistoryPanel />
 
       <div class="mt-5 flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4">
         <AppIcon name="spark" :size="18" class="mt-0.5 shrink-0 text-brand-600" />

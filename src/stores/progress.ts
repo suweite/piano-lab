@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { watch } from 'vue'
 
 type Counter = { total: number; correct: number }
+type DailyLog = Record<string, Counter>
 
 interface ProgressState {
   notes: Counter
@@ -13,6 +14,7 @@ interface ProgressState {
   sight: Counter
   rhythmEar: Counter
   rhythmSessions: number
+  daily: DailyLog
   streak: number
   lastActiveDate: string
 }
@@ -42,6 +44,7 @@ function load(): ProgressState {
     sight: { total: 0, correct: 0 },
     rhythmEar: { total: 0, correct: 0 },
     rhythmSessions: 0,
+    daily: {},
     streak: 0,
     lastActiveDate: '',
   }
@@ -59,6 +62,7 @@ function load(): ProgressState {
       sight: { ...fallback.sight, ...parsed.sight },
       rhythmEar: { ...fallback.rhythmEar, ...parsed.rhythmEar },
       rhythmSessions: parsed.rhythmSessions ?? 0,
+      daily: normalizeDaily(parsed.daily),
       streak: parsed.streak ?? 0,
       lastActiveDate: parsed.lastActiveDate ?? '',
     }
@@ -79,6 +83,18 @@ function normalizeCounter(value: unknown): Counter {
   return { total, correct: Math.min(nonNegativeInt(raw.correct), total) }
 }
 
+function normalizeDaily(value: unknown): DailyLog {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+  const result: DailyLog = {}
+  const entries = Object.entries(value as Record<string, unknown>).slice(0, 2000)
+  for (const [date, item] of entries) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue
+    const counter = normalizeCounter(item)
+    if (counter.total > 0) result[date] = counter
+  }
+  return result
+}
+
 export function parseBackup(json: string): ProgressState {
   let parsed: unknown
   try {
@@ -92,7 +108,7 @@ export function parseBackup(json: string): ProgressState {
   const nested = outer.progress
   const raw = nested && typeof nested === 'object' ? (nested as Record<string, unknown>) : outer
 
-  const knownKeys = ['notes', 'intervals', 'chords', 'solfege', 'scales', 'keys', 'sight', 'rhythmEar', 'rhythmSessions', 'streak', 'lastActiveDate']
+  const knownKeys = ['notes', 'intervals', 'chords', 'solfege', 'scales', 'keys', 'sight', 'rhythmEar', 'rhythmSessions', 'daily', 'streak', 'lastActiveDate']
   if (!knownKeys.some((key) => key in raw)) throw new Error('文件不是本应用的学习进度备份')
 
   return {
@@ -105,6 +121,7 @@ export function parseBackup(json: string): ProgressState {
     sight: normalizeCounter(raw.sight),
     rhythmEar: normalizeCounter(raw.rhythmEar),
     rhythmSessions: nonNegativeInt(raw.rhythmSessions),
+    daily: normalizeDaily(raw.daily),
     streak: nonNegativeInt(raw.streak),
     lastActiveDate: typeof raw.lastActiveDate === 'string' ? raw.lastActiveDate : '',
   }
@@ -154,6 +171,10 @@ export const useProgressStore = defineStore('progress', {
     recordAnswer(kind: 'notes' | 'intervals' | 'chords' | 'solfege' | 'scales' | 'keys' | 'sight' | 'rhythmEar', correct: boolean) {
       this[kind].total += 1
       if (correct) this[kind].correct += 1
+      const today = todayKey()
+      if (!this.daily[today]) this.daily[today] = { total: 0, correct: 0 }
+      this.daily[today].total += 1
+      if (correct) this.daily[today].correct += 1
       this.markActive()
     },
     recordRhythm() {
@@ -170,6 +191,7 @@ export const useProgressStore = defineStore('progress', {
       this.sight = { total: 0, correct: 0 }
       this.rhythmEar = { total: 0, correct: 0 }
       this.rhythmSessions = 0
+      this.daily = {}
       this.streak = 0
       this.lastActiveDate = ''
     },
