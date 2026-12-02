@@ -114,6 +114,14 @@ const stages: Stage[] = [
         stat: () => (store.sight.total ? `${store.accuracy.sight}% 正确率` : '从零开始'),
         tone: 'bg-mint-100 text-mint-700',
       },
+      {
+        to: '/songs',
+        icon: 'song',
+        title: '曲目库',
+        desc: '选一首儿歌，一句一句连成完整旋律',
+        stat: () => (store.songs.total ? `${store.accuracy.songs}% 正确率` : '从零开始'),
+        tone: 'bg-brand-50 text-brand-600',
+      },
     ],
   },
 ]
@@ -128,6 +136,7 @@ const modules = computed(() => [
   { label: '调号', total: store.keys.total, accuracy: store.accuracy.keys },
   { label: '视奏', total: store.sight.total, accuracy: store.accuracy.sight },
   { label: '节奏听辨', total: store.rhythmEar.total, accuracy: store.accuracy.rhythmEar },
+  { label: '曲目', total: store.songs.total, accuracy: store.accuracy.songs },
 ])
 
 const overallAccuracy = computed(() => {
@@ -140,7 +149,8 @@ const overallAccuracy = computed(() => {
     store.scales.correct +
     store.keys.correct +
     store.sight.correct +
-    store.rhythmEar.correct
+    store.rhythmEar.correct +
+    store.songs.correct
   return `${Math.round((correct / store.totalAnswered) * 100)}%`
 })
 
@@ -214,13 +224,14 @@ const suggestion = computed(() => {
     { label: '调号与五度圈', accuracy: store.accuracy.keys, total: store.keys.total },
     { label: '视奏训练', accuracy: store.accuracy.sight, total: store.sight.total },
     { label: '节奏听辨', accuracy: store.accuracy.rhythmEar, total: store.rhythmEar.total },
+    { label: '曲目库', accuracy: store.accuracy.songs, total: store.songs.total },
   ].filter((m) => m.total >= 5)
   const lowest = [...items].sort((a, b) => a.accuracy - b.accuracy)[0]
   if (lowest && lowest.accuracy < 60) {
     return `${lowest.label}正确率偏低（${lowest.accuracy}%），建议回到这一项多练几轮。`
   }
   if (store.streak < 3) return '保持连续练习很重要，试着连续学习 3 天养成习惯。'
-  return '状态不错！可以继续挑战调号与五度圈，或试试新上线的视奏训练。'
+  return '状态不错！可以继续挑战调号与五度圈，或去曲目库把一首儿歌完整弹下来。'
 })
 </script>
 
