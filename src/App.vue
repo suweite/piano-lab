@@ -2,10 +2,13 @@
 import { computed } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { useProgressStore, usePersistProgress } from '@/stores/progress'
+import { useAudioStore, usePersistAudio } from '@/stores/audio'
 import AppIcon from '@/components/AppIcon.vue'
 
 const store = useProgressStore()
 usePersistProgress(store)
+const audio = useAudioStore()
+usePersistAudio(audio)
 const route = useRoute()
 
 const currentLabel = computed(() => (route.meta.title as string | undefined) ?? '首页')

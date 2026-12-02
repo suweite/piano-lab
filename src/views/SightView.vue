@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import SightStaff from '@/components/SightStaff.vue'
 import PianoKeyboard from '@/components/PianoKeyboard.vue'
 import AppIcon from '@/components/AppIcon.vue'
+import ToggleSwitch from '@/components/ToggleSwitch.vue'
 import { useProgressStore } from '@/stores/progress'
 import { midiToName, pickRandom } from '@/utils/music'
 import { playMidi, unlockAudio } from '@/composables/useSynth'
@@ -350,23 +351,7 @@ newPhrase()
 
         <div class="mt-4">
           <div class="mb-2 flex flex-wrap items-center justify-end gap-4">
-            <span class="flex items-center gap-2">
-              <span class="text-xs font-semibold text-ink-500">键盘按键</span>
-              <button
-                type="button"
-                role="switch"
-                :aria-checked="showKeyHints"
-                class="relative h-5 w-9 shrink-0 rounded-full transition-colors"
-                :class="showKeyHints ? 'bg-brand-500' : 'bg-ink-300'"
-                :title="showKeyHints ? '键盘按键已显示，点击隐藏' : '键盘按键已隐藏，点击显示'"
-                @click="showKeyHints = !showKeyHints"
-              >
-                <span
-                  class="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all"
-                  :class="showKeyHints ? 'left-[18px]' : 'left-0.5'"
-                />
-              </button>
-            </span>
+            <ToggleSwitch v-model="showKeyHints" label="键盘按键" />
           </div>
           <PianoKeyboard
             :start-midi="21"

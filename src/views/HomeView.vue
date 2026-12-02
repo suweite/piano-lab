@@ -6,6 +6,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import HistoryPanel from '@/components/HistoryPanel.vue'
 import MistakePanel from '@/components/MistakePanel.vue'
 import AchievementPanel from '@/components/AchievementPanel.vue'
+import AudioSettingsPanel from '@/components/AudioSettingsPanel.vue'
 
 const store = useProgressStore()
 
@@ -329,6 +330,7 @@ const suggestion = computed(() => {
       <HistoryPanel />
       <MistakePanel />
       <AchievementPanel />
+      <AudioSettingsPanel />
 
       <div class="mt-5 flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4">
         <AppIcon name="spark" :size="18" class="mt-0.5 shrink-0 text-brand-600" />
