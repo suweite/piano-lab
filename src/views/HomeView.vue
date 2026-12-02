@@ -90,10 +90,23 @@ const stages: Stage[] = [
       },
     ],
   },
+  {
+    label: '第三阶段 · 连起来弹',
+    caption: '把认音和节奏合起来，看着谱连续弹',
+    practices: [
+      {
+        to: '/sight',
+        icon: 'sight',
+        title: '视奏训练',
+        desc: '看着一小段谱，从左到右把音弹出来',
+        stat: () => (store.sight.total ? `${store.accuracy.sight}% 正确率` : '从零开始'),
+        tone: 'bg-mint-100 text-mint-700',
+      },
+    ],
+  },
 ]
 
 const upcoming = [
-  { icon: 'book', title: '视奏训练', desc: '连着看谱弹成一整句' },
   { icon: 'note', title: '曲目库', desc: '从《小星星》开始弹完整曲子' },
   { icon: 'spark', title: '练习曲线与成就', desc: '看见每天的进步' },
 ]
@@ -106,6 +119,7 @@ const modules = computed(() => [
   { label: '和弦', total: store.chords.total, accuracy: store.accuracy.chords },
   { label: '音阶', total: store.scales.total, accuracy: store.accuracy.scales },
   { label: '调号', total: store.keys.total, accuracy: store.accuracy.keys },
+  { label: '视奏', total: store.sight.total, accuracy: store.accuracy.sight },
 ])
 
 const overallAccuracy = computed(() => {
@@ -116,7 +130,8 @@ const overallAccuracy = computed(() => {
     store.intervals.correct +
     store.chords.correct +
     store.scales.correct +
-    store.keys.correct
+    store.keys.correct +
+    store.sight.correct
   return `${Math.round((correct / store.totalAnswered) * 100)}%`
 })
 
@@ -188,13 +203,14 @@ const suggestion = computed(() => {
     { label: '和弦练习', accuracy: store.accuracy.chords, total: store.chords.total },
     { label: '音阶练习', accuracy: store.accuracy.scales, total: store.scales.total },
     { label: '调号与五度圈', accuracy: store.accuracy.keys, total: store.keys.total },
+    { label: '视奏训练', accuracy: store.accuracy.sight, total: store.sight.total },
   ].filter((m) => m.total >= 5)
   const lowest = [...items].sort((a, b) => a.accuracy - b.accuracy)[0]
   if (lowest && lowest.accuracy < 60) {
     return `${lowest.label}正确率偏低（${lowest.accuracy}%），建议回到这一项多练几轮。`
   }
   if (store.streak < 3) return '保持连续练习很重要，试着连续学习 3 天养成习惯。'
-  return '状态不错！可以继续挑战音阶的其他主音，或试试调号与五度圈。'
+  return '状态不错！可以继续挑战调号与五度圈，或试试新上线的视奏训练。'
 })
 </script>
 
@@ -348,7 +364,7 @@ const suggestion = computed(() => {
 
       <div class="mt-8 border-t border-ink-100 pt-6">
         <div class="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 class="text-sm font-semibold text-ink-500">第三阶段 · 连起来弹</h3>
+          <h3 class="text-sm font-semibold text-ink-500">后续规划</h3>
           <span class="text-xs text-ink-400">规划中，先把前面的基础练扎实</span>
         </div>
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
